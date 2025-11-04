@@ -1,0 +1,36 @@
+
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Core Templates
+     Fichier     : base.html
+     Auteur      : Nathalie
+     Ticket      : 3.4.5 — Ajout feuille forms.css (hauteur champs)
+     Version     : v1.2
+     Créé le     : 16-10-2025
+     Dernière modif : 24-10-2025 🕓 08h45 (Europe/Madrid)
+     Description : Base minimale + ajout CSS formulaires (hauteur contrôlée + debug compact)
+     Chemin      : C:\Users\Guy\LancriGroup\templates\base.html
+==================================================== -->
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}LancriGroup{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Feuilles de style globales -->
+  <link rel="stylesheet" href="{% static 'dashboard/css/base.css' %}">
+ <link rel="stylesheet" href="{% static 'dashboard/css/forms.css' %}?v=2025-10-24b">
+
+</head>
+
+<body>
+  <main style="padding:16px;">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+```
+
+

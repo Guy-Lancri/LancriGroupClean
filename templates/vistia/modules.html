@@ -1,0 +1,59 @@
+<!-- ====================================================
+#   Projet      : LancriGroup
+#   Module      : Vistia
+#   Fichier     : modules.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 — Correction `NoReverseMatch` (societe namespace)
+#   Version     : v1.1
+#   Créé le     : 24-09-2025 07H30 (Europe/Paris)
+#   Dernière modif : 21-10-2025 17H45 (Europe/Madrid)
+#   Description : Page Modules Vistia — namespace corrigé “societes”
+#   Chemin      : C:\Users\Guy\LancriGroup\templates\vistia\modules.html
+# ====================================================
+# [diff]
+# - href="{% url 'vistia:societe_home' ... %}"
+# + href="{% url 'societes:societe_home' ... %}"
+-->
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Vistia – Modules</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("{% static 'dashboard/background/fond_s_tdb/fond_v1.png' %}") no-repeat center/cover fixed;
+    }
+    .brand {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 36px;
+      font-weight: 800;
+      color: #D4AF37;
+    }
+    .content {
+      padding: 100px 20px;
+      color: #111;
+      text-align: center;
+    }
+    .footer-btn {
+      position: fixed;
+      bottom: 20px;
+      width: 60px;
+      height: 60px;
+    }
+    .left { left: 20px; }
+    .right { right: 20px; }
+    .footer-btn img { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <div class="brand">Vistia — Modules</div>
+  <div class="content">
+    <h2>Modules V1..Vn – {{ societe.slug|default:"vistia" }}</h2>
+    <p>Page en pré

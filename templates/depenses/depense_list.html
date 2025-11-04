@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Liste des dépenses</title></head>
+<body>
+  <h1>Liste des dépenses</h1>
+
+<p><a href="{% url 'depensier:home' societe.slug %}">➕ Ajouter une dépense</a></p>
+
+
+  <table border="1" cellpadding="5">
+    <thead>
+      <tr><th>Date</th><th>Montant</th><th>Catégorie</th><th>Commentaire</th><th>Justificatif</th></tr>
+    </thead>
+    <tbody>
+      {% for depense in depenses %}
+      <tr>
+        <td>{{ depense.date }}</td>
+        <td>{{ depense.montant }} €</td>
+        <td>{{ depense.category }}</td>
+        <td>{{ depense.commentaire }}</td>
+        <td>{% if depense.justificatif %}<a href="{{ depense.justificatif.url }}">Voir fichier</a>{% else %}—{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">Aucune dépense enregistrée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

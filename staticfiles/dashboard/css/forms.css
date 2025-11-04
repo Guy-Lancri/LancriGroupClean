@@ -1,0 +1,39 @@
+/* ====================================================
+   Projet      : LancriGroup
+   Module      : Dashboard
+   Fichier     : forms.css
+   Auteur      : Nathalie (pour Guy)
+   Ticket      : 3.4.5 — Ajout d’une dépense (test debug CSS)
+   Version     : v1.1
+   Créé le     : 24-10-2025
+   Dernière modif : 24-10-2025 🕓 06h00 (Europe/Madrid)
+   Description : Test “debug rouge” — vérification du chargement de la feuille
+   Chemin      : C:\Users\Guy\LancriGroup\dashboard\static\dashboard\css\forms.css
+==================================================== */
+
+
+
+/* === Formulaires Dépensier — hauteur contrôlée === */
+:root { --lg-input-h: 34px; }
+
+.lg-form input[type="text"],
+.lg-form input[type="date"],
+.lg-form input[type="number"],
+.lg-form input[type="email"],
+.lg-form input[type="search"],
+.lg-form select,
+.lg-form textarea{
+  height: var(--lg-input-h) !important;
+  line-height: calc(var(--lg-input-h) - 8px) !important;
+  padding: 4px 8px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #9bb0ff !important;
+  border-radius: 8px !important;
+}
+
+.lg-form select{
+  -webkit-appearance:none;
+  appearance:none;
+}
+
+.lg-form .row{ margin-bottom:8px; }

@@ -1,0 +1,38 @@
+<!--
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : documents.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.4.5 / TDB Dépensier (fond + tuiles)
+#   Version     : v1.1
+#   Créé le     : 03-10-2025 (Europe/Paris)
+#   Dernière modif : 21-10-2025 (Europe/Madrid)
+#   Description : Page Documents Dépensier — hérite de base.html
+#                 - Marqueur : DEPENSE_DOCS_OK
+#                 - Lien retour direct (sans namespace)
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\documents.html
+# ====================================================
+-->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dépensier — Documents{% endblock %}
+
+{% block content %}
+<!-- MARQUEUR TEST : DEPENSE_DOCS_OK -->
+
+<h1 style="color:white; text-shadow:0 0 6px black; margin:20px 0 10px;">
+  Documents Dépensier
+</h1>
+
+<p style="background:rgba(255,255,255,.85); padding:12px; max-width:700px;">
+  📂 Zone de gestion des documents liés aux dépenses.<br>
+  (Placeholder en attendant intégration OCR / Uploads).
+</p>
+
+<p style="margin-top:16px;">
+  <a href="/s/{{ SOCIETE_SLUG }}/depensier/">← Retour au TDB Dépensier</a>
+</p>
+{% endblock %}

@@ -1,0 +1,85 @@
+<!--
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Sociétés / Comptabilité
+#   Fichier     : compta_home.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.4c / Navigation Compta → Dépensier
+#   Version     : v1.2
+#   Créé le     : 29-09-2025 05:30 (Europe/Paris)
+#   Dernière modif : 02-10-2025 13:55 (Europe/Paris)
+#   Description : Tableau de bord Compta (société Vistia)
+#                 - Tuile Dépensier reliée au module Dépensier (URL stricte avec societe.slug)
+# 	Chemin		:	C:\Users\Guy\LancriGroup\societes\templates\societes\compta_home.html
+# ====================================================
+-->
+
+{% load static %}
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Comptabilité – Vistia</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: url("{% static 'dashboard/background/fond_s_tdb/fond-compta.png' %}") no-repeat center center fixed;
+      background-size: cover;
+    }
+    .brand {
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 0 0 6px black;
+    }
+    .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 40px 20px;
+    }
+    .tile-rect {
+      position: relative;
+      width: 130px;
+      height: 65px;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: block;
+    }
+    .tile-rect img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tile-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      text-align: center;
+      color: #fff;
+      font-weight: bold;
+      text-shadow: 0 0 6px rgba(0,0,0,0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">Comptabilité – Vistia</div>
+
+  <div class="tiles">
+    <!-- Tuile Dépensier -->
+    <a class="tile-rect" href="{% url 'depensier:home' societe.slug %}">
+      <img src="{% static 'dashboard/icons/vistia_icones/s_tdb/icone_depensier.png' %}" alt="Dépensier">
+      <span class="tile-title">Dépensier</span>
+    </a>
+
+    <!-- (plus tard : ajouter Factures, Paiements, etc.) -->
+  </div>
+</body>
+</html>

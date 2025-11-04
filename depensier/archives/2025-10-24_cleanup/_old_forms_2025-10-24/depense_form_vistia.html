@@ -1,0 +1,157 @@
+<!--
+========= ** FORMULAIRE MAGASIN (DEPENSIER) ** =========
+   Projet      : LancriGroup
+   Module      : Depensier
+   Fichier     : magasin_form_vistia.html
+   Auteur      : Guy
+   Ticket      : 3.4.6 / UI ajout magasin (style Vistia)
+   Version     : v1.1
+   Créé le     : 13-10-2025 10h15 (Europe/Paris)
+   Dernière modif : 14-10-2025 🕓 07h15 (UTC) / 09h15 (Europe/Paris)
+   Description : Formulaire stylisé pour création d’un magasin
+                 - Fond vert clair (modifiable ultérieurement)
+                 - Titre centré et en majuscules
+                 - Icônes structurelles Escalator / Escalier
+   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_form_vistia.html
+=========================================================
+-->
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Dépensier — Ajouter un magasin</title>
+  <style>
+    :root {
+      --bg: #d8f8d0;
+      --card-bg: #fff;
+      --text: #111;
+      --muted: #666;
+      --shadow: 0 4px 12px rgba(0,0,0,.15);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+    }
+    .card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+    }
+    .page-title {
+      text-align: center;
+      margin: 0 0 18px;
+      font-size: 22px;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    label { font-weight: bold; }
+    p { margin: 10px 0; }
+    .hint { margin: .3rem 0; color: var(--muted); text-align: center; }
+    .actions { margin-top: 16px; display: flex; gap: 10px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #f5f5f5;
+      cursor: pointer;
+    }
+    .link {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #eee;
+      text-decoration: none;
+      color: #111;
+    }
+    .errors { color: #b00020; font-size: 13px; }
+
+    .corner {
+      position: fixed;
+      bottom: 16px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      box-shadow: 0 6px 16px rgba(0,0,0,.2);
+      background: #ffffffcc;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(2px);
+    }
+    .corner img { width: 30px; height: 30px; display: block; }
+    .corner.left { left: 16px; }
+    .corner.right { right: 16px; }
+    @media (max-width:480px) {
+      .corner { width: 48px; height: 48px; }
+      .corner img { width: 26px; height: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">AJOUTER UN MAGASIN</h1>
+
+  <div class="card">
+    <p class="hint">Renseignez les informations du magasin ci-dessous :</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <p>
+        <label for="{{ form.nom.id_for_label }}">Nom :</label><br>
+        {{ form.nom }} <span class="errors">{{ form.nom.errors }}</span>
+      </p>
+
+      <p>
+        <label for="{{ form.type.id_for_label }}">Type :</label><br>
+        {{ form.type }} <span class="errors">{{ form.type.errors }}</span>
+      </p>
+
+      <p>
+        <label for="{{ form.siret.id_for_label }}">SIRET :</label><br>
+        {{ form.siret }} <span class="errors">{{ form.siret.errors }}</span>
+      </p>
+
+      <p>
+        <label for="{{ form.cif.id_for_label }}">CIF :</label><br>
+        {{ form.cif }} <span class="errors">{{ form.cif.errors }}</span>
+      </p>
+
+      <p>
+        <label for="{{ form.adresse.id_for_label }}">Adresse :</label><br>
+        {{ form.adresse }} <span class="errors">{{ form.adresse.errors }}</span>
+      </p>
+
+      <div class="actions">
+        <button type="submit" class="btn">Enregistrer</button>
+        {% if SOCIETE_SLUG %}
+          <a href="{% url 'depensier:magasin_list_slug' SOCIETE_SLUG %}" class="link">Annuler</a>
+        {% else %}
+          <a href="{% url 'depensier:magasin_list' %}" class="link">Annuler</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <a class="corner left" href="{% url 'dashboard:home' %}" title="Retour Holding">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+  </a>
+
+  <a class="corner right" href="/s/{{ SOCIETE_SLUG }}/" title="Retour Société">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+  </a>
+
+</body>
+</html>

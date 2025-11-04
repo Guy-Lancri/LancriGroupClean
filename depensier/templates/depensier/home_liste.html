@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : home_liste.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.4.5 — tests
+#   Version     : v2.0
+#   Créé le     : 27-10-2025 
+#   Dernière modif : 03-11-2025 
+#   Description : Liste — entête collante + lignes compactes ; pied total rehaussé
+#                 + Tuile “Changer de mois/année” → calendrier superposé (or #DAA520)
+#   Notes v2.0 : Calendrier largeur tuiles, recouvre les tuiles inférieures, header or,
+#                flèches ←/→, inactivité 3,5s → rechargement liste du mois
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\home_liste.html
+# ==================================================== #}
+
+{% block content %}
+
+<style>
+  :root{
+    --page-bg:#EAF0FF; --side-bg:#D6E3FF; --tile-bg:#EAF0FF; --ink:#111;
+    --gold:#DAA520; --danger:#C62828; --line:#a7baf5; --ico-size:60px;
+  }
+  body{ background:var(--page-bg); }
+  .page-wrap{ display:grid; grid-template-columns:320px 1fr; gap:24px; padding:24px; min-height:100vh; }
+  .sidebar{ position:sticky; top:24px; align-self:start; background:var(--side-bg); border-radius:16px; padding:16px 14px; transition:padding-bottom .2s ease; }
+  .tiles-col{ display:flex; flex-direction:column; gap:12px; position:relative; }
+  .tile-btn{ display:flex; align-items:center; gap:10px; background:#fff; color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:12px; border:1px solid var(--line); }
+  .tile-emoji{ width:22px; text-align:center; font-size:18px; }
+  .content{ background:transparent; border-radius:16px; padding:8px 0 0; }
+  .list-title{ margin:0 0 8px; text-align:center; color:var(--gold); font-size:26px; font-weight:900; letter-spacing:.3px; }
+
+  /* ==== Flash feedback (OCR / Justificatif) ==== */
+  .flash{
+    display:none; margin:0 0 10px;
+    border:1px solid var(--gold); background:#fffbe6; color:#4a3b00;
+    padding:10px 12px; border-radius:12px; font-size:13px;
+  }
+  .flash.ok{ border-color:#8bc34a; background:#f3ffe6; color:#1b3d00; }
+  .flash.warn{ border-color:#ffa000; background:#fff3e0; color:#4a2c00; }
+
+  /* ==== Table + scroll interne ==== */
+  .table-wrap{
+    border-radius:12px; background:#fff; border:1px solid var(--line);
+    max-height: calc(100vh - 240px);
+    overflow: auto;
+    position: relative;
+  }
+
+  /* LIGNES COMPACTES */
+  table.depensier-table{
+    border-collapse:collapse; table-layout:fixed; width:100%;
+    font-size:12px; line-height:1.15;
+  }
+  table.depensier-table th,
+  table.depensier-table td{
+    padding:3px 8px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    border-right:1px solid var(--line);
+  }
+  table.depensier-table th:last-child,
+  table.depensier-table td:last-child{ border-right:none; }
+
+  /* Entête collante */
+  table.depensier-table thead th{
+    background:#f3f6ff;
+    font-weight:700; text-align:left;
+    position: sticky; top: 0; z-index: 5;
+  }
+  table.depensier-table tbody tr:nth-child(even){ background:rgba(0,0,0,.03); }
+
+  /* Alignement Montant (colonne 2) */
+  table.depensier-table thead th:nth-child(2){ text-align:right; }
+  table.depensier-table tbody td:nth-child(2){ text-align:right; }
+
+  /* Statuts (Portes) */
+  table.depensier-table tbody tr.depense-annulee { background:#ffecec; }
+  table.depensier-table tbody tr.depense-nc      { background:#e9ffe9; }
+  .badge-etat{ display:inline-block; min-width:1.2em; text-align:center; margin-right:.35rem; font-weight:700; }
+
+  /* Pied (total) — REHAUSSÉ */
+  table.depensier-table tfoot tr.total-row { border-top:2px solid var(--gold); }
+  table.depensier-table tfoot th,
+  table.depensier-table tfoot td{
+    background:#fefefe;
+    font-weight:700;
+    border-top:1px solid var(--line);
+    padding:10px 12px;
+  }
+  .cell-right{ text-align:right; }
+  .total-label{ color:#333; }
+  .total-value{
+    letter-spacing:.2px;
+    font-size:16px;
+    font-weight:800;
+  }
+
+  .ico-escalier{ position:fixed; right:32px; bottom:31px; width:60px; height:60px; display:block; z-index:1000; }
+  .ico-escalier img{ width:100%; height:auto; display:block; }
+  .info-panel{ display:none; margin:8px 0 16px; background:#fff; border:1px dashed var(--gold); border-radius:12px; padding:12px; }
+  .info-panel h3{ margin:0 0 6px; font-size:14px; }
+  .info-panel p{ margin:4px 0; font-size:12px; }
+
+  /* ===== Calendrier (tuile “Changer de mois / année”) ===== */
+  .calendar-panel{
+    position:absolute; left:0; right:0;
+    /* s’ouvre sous la tuile période, recouvre les tuiles suivantes */
+    background:var(--page-bg); border:1px solid var(--line);
+    border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12);
+    padding:12px; z-index:50; display:none;
+  }
+  .calendar-header{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;
+  }
+  .calendar-title{
+    font-weight:900; font-size:16px; color:var(--gold); letter-spacing:.2px;
+  }
+  .cal-nav-btn{
+    border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 10px; cursor:pointer;
+  }
+  .calendar-grid{
+    display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; font-size:12px;
+  }
+  .calendar-grid .dow{ text-align:center; font-weight:700; color:#333; }
+  .calendar-grid .day{
+    text-align:center; padding:6px 0; background:#fff; border:1px solid var(--line); border-radius:8px;
+  }
+  .calendar-grid .day.today{ color:var(--gold); font-weight:900; }
+  .calendar-grid .day.empty{ visibility:hidden; }
+</style>
+
+<div class="page-wrap">
+  <aside class="sidebar" id="sidebar">
+    <div class="tiles-col" id="tiles-col">
+      <a id="tile-recherche" class="tile-btn" href="#"><span class="tile-emoji">🔎</span><span>Recherche</span></a>
+      <a id="tile-ajout-depense" class="tile-btn" href="javascript:void(0)"><span class="tile-emoji">➕</span><span>Ajouter une dépense</span></a>
+      <a id="tile-ajout-magasin" class="tile-btn" href="javascript:void(0)"><span class="tile-emoji">🏬</span><span>Ajouter un magasin</span></a>
+      <a id="tile-gantt" class="tile-btn" href="#"><span class="tile-emoji">📅</span><span>Planning de Gantt</span></a>
+      <a id="tile-graphique" class="tile-btn" href="#"><span class="tile-emoji">📈</span><span>Graphique</span></a>
+      <a id="tile-annee" class="tile-btn" href="/{{ SOCIETE_SLUG }}/depensier/annee/">
+        <span class="tile-emoji">🗓️</span><span>Vue annuelle</span>
+      </a>
+
+      <a id="tile-periode" class="tile-btn" href="javascript:void(0)">
+        <span class="tile-emoji">📆</span><span>Changer de mois / année</span>
+      </a>
+
+      <!-- ======= Calendrier (superposé) ======= -->
+      <div id="calendar-panel" class="calendar-panel" aria-live="polite" aria-label="Sélecteur de mois">
+        <div class="calendar-header">
+          <button id="cal-prev" class="cal-nav-btn" type="button" aria-label="Mois précédent">◀</button>
+          <div id="cal-title" class="calendar-title">—</div>
+          <button id="cal-next" class="cal-nav-btn" type="button" aria-label="Mois suivant">▶</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid">
+          <!-- Jours de la semaine -->
+        </div>
+      </div>
+
+      <a id="tile-ocr" class="tile-btn" href="/{{ SOCIETE_SLUG }}/ocr/upload/">
+        <span class="tile-emoji">📄</span><span>OCR / dépôt justificatif</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <a class="ico-escalier" href="/s/{{ SOCIETE_SLUG }}/depensier/liste/" title="Escalier (interne)">
+      <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+    </a>
+
+    <div style="display:flex; justify-content:center; align-items:center; gap:40px; margin-top:10px;">
+      <span style="color:#DAA520; font-size:26px; font-weight:900; letter-spacing:.3px;">
+         {% now "d-m-Y" %}
+      </span>
+      <h2 class="list-title" style="margin:0;">
+        LISTE DES DÉPENSES — {{ SOCIETE_SLUG|default:"LANCRIGROUP"|upper }}
+      </h2>
+    </div>
+
+    <!-- Bannière Flash (feedback OCR / justificatif) -->
+    <div id="flash" class="flash" role="status" aria-live="polite"></div>
+
+    <div id="info-panel" class="info-panel" aria-live="polite"></div>
+
+    <div class="table-wrap">
+      <table class="depensier-table" id="depensier-table">
+        <thead>
+          <th style="width:120px;">
+		    <a href="?m={{ mois }}&y={{ annee }}&sort=date&dir={% if sort == 'date' and dir == 'asc' %}desc{% else %}asc{% endif %}">Date</a>
+</th>
+<th style="width:120px; text-align:right;">
+  <a href="?m={{ mois }}&y={{ annee }}&sort=montant&dir={% if sort == 'montant' and dir == 'asc' %}desc{% else %}asc{% endif %}">Montant</a>
+</th>
+<th style="width:22%;">
+		<a href="?m={{ mois }}&y={{ annee }}&sort=categorie&dir={% if sort == 'categorie' and dir == 'asc' %}desc{% else %}asc{% endif %}">Catégorie</a>
+</th>
+<th style="width:28%;">
+		<a href="?m={{ mois }}&y={{ annee }}&sort=magasin&dir={% if sort == 'magasin' and dir == 'asc' %}desc{% else %}asc{% endif %}">Magasin</a>
+</th>
+<th style="width:160px; text-align:center;">
+		<a href="?m={{ mois }}&y={{ annee }}&sort=numero&dir={% if sort == 'numero' and dir == 'asc' %}desc{% else %}asc{% endif %}">N° interne</a>
+</th>
+
+        </thead>
+        <tbody>
+          {% for d in depenses %}
+            {% include "depensier/partials/_depense_row.html" with d=d %}
+          {% empty %}
+            <tr><td colspan="5">Aucune dépense.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="total-row">
+            <th class="total-label" colspan="1">Total du mois</th>
+            <td class="cell-right total-value">{{ total_mois|default:0|floatformat:2 }}</td>
+            <td colspan="3"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  /* === Info panel toggles === */
+  const info = document.getElementById('info-panel');
+  function showInfo(type){
+    if (!info) return;
+    info.style.display = 'block';
+    if (type === 'depense'){
+      info.innerHTML = `
+        <h3>➕ Ajouter une dépense — mode expliqué</h3>
+        <p>1) Prenez une <strong>photo nette</strong> de la facture ou du ticket.</p>
+        <p>2) Envoyez-la par <strong>WhatsApp</strong> ou par <strong>e-mail</strong> à l'adresse dédiée (carte SIM virtuelle).</p>
+        <p>3) L’<strong>OCR crée directement la dépense complète</strong> (montant, date, magasin) — plus de "brouillon".</p>
+      `;
+    }else{
+      info.innerHTML = `
+        <h3>🏬 Ajouter un magasin — mode expliqué</h3>
+        <p>Le magasin est <strong>créé automatiquement</strong> lors de la réception du premier justificatif via OCR.</p>
+        <p>Vous pourrez ensuite <strong>compléter ses coordonnées</strong> dans la section Magasins.</p>
+      `;
+    }
+    info.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  const t1 = document.getElementById('tile-ajout-depense');
+  const t2 = document.getElementById('tile-ajout-magasin');
+  if (t1) t1.addEventListener('click', e=>{ e.preventDefault(); showInfo('depense'); });
+  if (t2) t2.addEventListener('click', e=>{ e.preventDefault(); showInfo('magasin'); });
+
+  /* === Flash banner from querystring (?ocr=ok | ?dup=1 | ?justif=ok) === */
+  const flash = document.getElementById('flash');
+  function showFlash(msg, variant){
+    if (!flash) return;
+    flash.className = 'flash ' + (variant||'');
+    flash.textContent = msg;
+    flash.style.display = 'block';
+    setTimeout(()=>{ flash.style.display = 'none'; }, 6000);
+  }
+  try{
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get('ocr') === 'ok'){
+      showFlash('📄 Dépense créée automatiquement via OCR.', 'ok');
+    } else if (qp.get('dup') === '1'){
+      showFlash('⚠️ Justificatif déjà reçu (doublon).', 'warn');
+    } else if (qp.get('justif') === 'ok'){
+      showFlash('📎 Justificatif ajouté.', 'ok');
+    }
+  }catch(e){}
+
+  /* ===== Calendrier — logique ===== */
+  const tilePeriode = document.getElementById('tile-periode');
+  const panel = document.getElementById('calendar-panel');
+  const grid  = document.getElementById('calendar-grid');
+  const title = document.getElementById('cal-title');
+  const btnPrev = document.getElementById('cal-prev');
+  const btnNext = document.getElementById('cal-next');
+  const tilesCol = document.getElementById('tiles-col');
+  const sidebar  = document.getElementById('sidebar');
+
+  const FR_MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const DOW = ['L','M','M','J','V','S','D']; // Lundi → Dimanche
+
+  // Valeurs serveur si présentes
+  const mServer = {{ mois|default:0 }};
+  const yServer = {{ annee|default:0 }};
+
+  let current = (function(){
+    const now = new Date();
+    const y = (yServer && yServer>0) ? yServer : now.getFullYear();
+    const m = (mServer && mServer>=1 && mServer<=12) ? (mServer-1) : now.getMonth();
+    return new Date(y, m, 1);
+  })();
+
+  let idleTimer = null;
+  function scheduleIdleReload(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(()=>{
+      const y = current.getFullYear();
+      const m = (current.getMonth()+1);
+      window.location.href = '/{{ SOCIETE_SLUG }}/liste/?m=' + m + '&y=' + y;
+    }, 3500); // 3–4 s
+  }
+
+  function daysInMonth(y, m0){ return new Date(y, m0+1, 0).getDate(); } // m0 indexé 0
+  function firstWeekdayMonStart(y, m0){
+    // JS: 0=Dim → convert to Lundi=0
+    const js = new Date(y, m0, 1).getDay(); // 0..6 (0=Dim)
+    return (js+6)%7; // 0..6 (0=Lun)
+  }
+
+  function renderCalendar(){
+    // Header
+    title.textContent = FR_MONTHS[current.getMonth()] + ' ' + current.getFullYear();
+
+    // Grille
+    grid.innerHTML = '';
+    // Lignes DOW
+    DOW.forEach(d=> {
+      const el = document.createElement('div');
+      el.className = 'dow';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const y = current.getFullYear();
+    const m0 = current.getMonth();
+    const blanks = firstWeekdayMonStart(y, m0);
+    const count = daysInMonth(y, m0);
+
+    for(let i=0;i<blanks;i++){
+      const e = document.createElement('div');
+      e.className = 'day empty';
+      grid.appendChild(e);
+    }
+    const today = new Date();
+    const isThisMonth = (today.getFullYear()===y && today.getMonth()===m0);
+    for(let d=1; d<=count; d++){
+      const cell = document.createElement('div');
+      cell.className = 'day';
+      cell.textContent = d;
+      if (isThisMonth && d===today.getDate()){
+        cell.classList.add('today');
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function openCalendar(){
+    if (!panel) return;
+    // Positionner le panel juste sous la tuile période
+    const tile = tilePeriode;
+    const rect = tile.getBoundingClientRect();
+    const base = tilesCol.getBoundingClientRect();
+    // Position absolue dans le conteneur des tuiles
+    panel.style.top = (tile.offsetTop + tile.offsetHeight + 8) + 'px';
+    panel.style.display = 'block';
+    // Colonne bleu foncé légèrement plus basse que le calendrier
+    const extra = panel.offsetHeight + 24;
+    sidebar.style.paddingBottom = extra + 'px';
+    renderCalendar();
+    scheduleIdleReload();
+  }
+  function closeCalendar(){
+    if (!panel) return;
+    panel.style.display = 'none';
+    sidebar.style.paddingBottom = '16px';
+    clearTimeout(idleTimer);
+  }
+
+  if (tilePeriode){
+    tilePeriode.addEventListener('click', (e)=>{
+      e.preventDefault();
+      if (panel.style.display==='block'){ closeCalendar(); } else { openCalendar(); }
+    });
+  }
+  if (btnPrev){
+    btnPrev.addEventListener('click', (e)=>{
+      e.preventDefault();
+      current.setMonth(current.getMonth()-1);
+      renderCalendar();
+      scheduleIdleReload();
+    });
+  }
+  if (btnNext){
+    btnNext.addEventListener('click', (e)=>{
+      e.preventDefault();
+      current.setMonth(current.getMonth()+1);
+      renderCalendar();
+      scheduleIdleReload();
+    });
+  }
+
+  // Fermer si on clique en dehors du calendrier (optionnel)
+  document.addEventListener('click', (e)=>{
+    if (!panel || panel.style.display!=='block') return;
+    const withinPanel = panel.contains(e.target);
+    const onTile = tilePeriode.contains(e.target);
+    if (!withinPanel && !onTile){ closeCalendar(); }
+  });
+
+})();
+</script>
+
+{% endblock %}

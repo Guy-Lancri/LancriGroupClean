@@ -1,0 +1,85 @@
+
+
+
+<!--
+    ========= ** HTML  Lancrigroup ** =========
+       # Date : 27-08-2025
+       # Heure : 18h30
+    ============================================
+    ========= ** HTML  Lancrigroup ** =========
+       # MODIFICATION Date : 13-09-2025
+       # Heure : 12h00
+    ============================================
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Lancri Group</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  {% load static %}
+  <style>
+    :root{
+      /* ⇩ Ajuste facilement ici */
+      --title-color: #D4AF37;       /* couleur du texte */
+      --title-font: "Arial", sans-serif; /* police */
+      --title-size: clamp(38px, 5.5vw, 40px); /* taille */
+      --title-top: 15px;            /* hauteur à partir du haut */
+      --title-letter: 4px;          /* espacement des lettres */
+    }
+
+    html,body{height:100%;margin:0}
+    body{
+      background-image: url("{% static 'dashboard/background/fond_holding_1.png' %}");
+      background-size: cover;
+      background-position: center;
+      font-family: var(--title-font);
+    }
+
+    /* Titre centré en haut */
+    .title-wrap{
+      position: fixed; top: var(--title-top); left: 0; right: 0;
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    .brand{
+      pointer-events: auto;
+      margin: 0; font-weight: 800; line-height: 1;
+      font-size: var(--title-size); color: var(--title-color);
+      letter-spacing: var(--title-letter); text-transform: uppercase; text-align: center;
+      text-shadow: 0 2px 14px rgba(0,0,0,.25);
+    }
+
+    /* Escalator bas-gauche */
+    .escalator{
+      position: fixed; left: 16px; bottom: 16px; z-index: 10;
+    }
+    .escalator img{
+      width: 44px; height: 44px; display:block;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+    }
+
+  body{
+    background-image: url("{% static 'dashboard/background/fond_holding_1.png' %}");
+    background-size: cover;
+    background-position: center;
+    font-family: var(--title-font);
+  }
+ 
+ </style>
+</head>
+<body>
+
+  <!-- Titre -->
+  <div class="title-wrap">
+    <h1 class="brand">Lancri Group</h1>
+  </div>
+
+  <!-- Escalator -->
+  <a class="escalator" href="/escalator/close/" title="Escalator">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+  </a>
+
+</body>
+</html>
+

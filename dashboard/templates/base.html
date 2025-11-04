@@ -1,0 +1,70 @@
+<!--
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dashboard
+#   Fichier     : base.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.6 / Layout parent  |  3.4.1_V3 / Bandeau-titre fixe (hook)
+#   Version     : v1.10 (ajout debug compact)
+#   Créé le     : 04-10-2025
+#   Dernière modif : 24-10-2025 🕓 08h15 (Europe/Madrid)
+#   Description : Layout parent unique — ajout debug compact pour test CSS Dépensier
+#   Chemin : C:\Users\Guy\LancriGroup\dashboard\templates\base.html
+# ====================================================
+-->
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Lancri Group{% endblock %}</title>
+  {% block extra_head %}{% endblock %}
+  <style>
+    html, body { height:100%; margin:0; font-family:Arial, sans-serif; overflow:hidden; }
+    body { position:relative; background-repeat:no-repeat; background-position:center center; background-attachment:fixed; background-size:cover; }
+    .page-wrap { position:relative; z-index:10; min-height:100%; }
+    .ui-fixed { position:fixed; inset:0; z-index:2147480000; pointer-events:none; }
+    .ui-fixed > * { pointer-events:auto; }
+
+    /* ====== Bandeau-titre fixe (hook générique) ====== */
+    .lg-header-fixed {
+      position:relative; /* parent déjà fixe via .ui-fixed */
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:8vh;               /* ~8% écran */
+      padding:0 16px;
+      top:0; left:0; right:0;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(2px);
+      font-weight:600;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      user-select:none;
+    }
+    .lg-header-fixed .lg-header-title {
+      max-width:96%;
+      text-align:center;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    body.has-lg-header .page-wrap { padding-top:8vh; }
+  </style>
+</head>
+
+{% with bg=THEME.background|default:'dashboard/background/lancrigroup/fond/fond_lancrigroup.png' %}
+<body style="background-color:#e9f7ec; background-image:url('{% static bg %}');">
+  <div class="page-wrap">
+    {% block content %}{% endblock %}
+  </div>
+
+  <div class="ui-fixed">
+    {% block header_fixed %}{% endblock %}
+    {% block ui_fixed %}{% endblock %}
+  </div>
+</body>
+{% endwith %}
+</html>

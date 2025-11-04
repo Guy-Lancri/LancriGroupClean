@@ -1,0 +1,84 @@
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : documents.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + UI harmonisée
+     Version     : v2.0
+     Créé le     : 30-09-2025 10H35 (Europe/Paris)
+     Dernière modif : 16-10-2025 🕓 14h50 (Europe/Paris)
+     Description : Page Documents — interface modernisée et cohérente V3
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\documents.html
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .docs-wrap {
+    margin: 12vh auto;
+    max-width: 900px;
+    padding: 24px 32px;
+    background: rgba(255,255,255,.85);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .docs-wrap h1 {
+    color: #DAA520;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+  }
+  .docs-wrap p {
+    margin: 12px 0;
+    font-size: 16px;
+  }
+  .actions {
+    margin-top: 18px;
+  }
+  .actions a {
+    text-decoration: none;
+  }
+  .actions button {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    background-color: #006400;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color .2s ease;
+  }
+  .actions button:hover { background-color: #228B22; }
+</style>
+
+<div class="docs-wrap">
+  <h1>Documents du Dépensier</h1>
+
+  <p>
+    Cette page servira à gérer les justificatifs, reçus et autres documents liés aux dépenses.
+  </p>
+  <p>
+    Les fonctionnalités de classement, d’affichage et d’upload seront intégrées lors du ticket
+    <strong>3.4.2_V3 – Gestion des documents</strong>.
+  </p>
+
+  <div class="actions">
+    <a href="{% url 'depensier:depense_list' %}">
+      <button>↩︎ Retour à la liste des dépenses</button>
+    </a>
+  </div>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\documents.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_list.html -->
+{% endblock %}

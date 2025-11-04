@@ -1,0 +1,69 @@
+# ====================================================
+#  Projet   : LancriGroup
+#  Module   : google_services (OCR)
+#  Fichier  : document_ai.py
+#  Auteur   : Nathalie
+#  Ticket   : 3.4.5 — Dépensier (Google OCR)
+#  Version  : v1.0
+#  Créé le  : 29-10-2025 (Europe/Madrid) 🕓
+#  Chemin   : C:\Users\Guy\LancriGroup\google_services\document_ai.py
+#  Description : Lecture OCR via Google Document AI — retourne le texte brut.
+#  Prérequis (settings.py) :
+#    GCP_DOC_PROJECT = "..."
+#    GCP_DOC_LOCATION = "eu" | "us"
+#    GCP_DOC_PROCESSOR_INVOICE = "xxxxxxxxxxxxxxxxxxxxxxxx"
+#    GOOGLE_APPLICATION_CREDENTIALS = r"C:\Users\Guy\LancriGroup\secrets\gcp_sa.json"
+# ====================================================
+
+from __future__ import annotations
+import os
+from typing import Dict
+
+from django.conf import settings
+from google.cloud import documentai_v1 as documentai
+
+
+def _get(name: str) -> str:
+    val = getattr(settings, name, None) or os.environ.get(name)
+    if not val:
+        raise RuntimeError(f"[document_ai] Missing setting: {name}")
+    return val
+
+
+def _processor_name(client: documentai.DocumentProcessorServiceClient) -> str:
+    return client.processor_path(
+        project=_get("GCP_DOC_PROJECT"),
+        location=_get("GCP_DOC_LOCATION"),
+        processor=_get("GCP_DOC_PROCESSOR_INVOICE"),
+    )
+
+
+def _guess_mime(path: str) -> str:
+    p = path.lower()
+    if p.endswith(".pdf"):
+        return "application/pdf"
+    if p.endswith(".png"):
+        return "image/png"
+    return "image/jpeg"
+
+
+def parse_text(file_path: str) -> Dict[str, str]:
+    """
+    Traite un fichier (PDF/JPG/PNG) avec Document AI et renvoie :
+      {"raw_text": "..."}
+    """
+    client = documentai.DocumentProcessorServiceClient()
+    name = _processor_name(client)
+
+    with open(file_path, "rb") as f:
+        content = f.read()
+
+    raw_document = documentai.RawDocument(
+        content=content,
+        mime_type=_guess_mime(file_path),
+    )
+    request = documentai.ProcessRequest(name=name, raw_document=raw_document)
+    result = client.process_document(request=request)
+
+    text = (result.document.text or "").strip()
+    return {"raw_text": text}

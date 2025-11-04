@@ -1,0 +1,35 @@
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : depense_form.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + style inline
+     Version     : v2.0
+     Créé le     : 30-09-2025 10H30 (Europe/Paris)
+     Dernière modif : 16-10-2025 🕓 13h10 (Europe/Paris)
+     Description : Formulaire de création d’une dépense (V3) + intégration du bandeau-titre fixe
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_form.html
+==================================================== -->
+
+{# V3 : cette page n’est plus utilisée. Redirection immédiate vers la page unique (liste + inline). #}
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+  <div style="margin:12vh auto;max-width:640px;padding:24px 32px;border-radius:12px;background:rgba(255,255,255,0.85);border:1px dashed #999;">
+    <h1 style="margin:0 0 12px 0;font-weight:700;">Page déplacée (V3)</h1>
+    <p>Le formulaire d’ajout est désormais <strong>inline</strong> sur la page unique.</p>
+    <p><a href="{% url 'depensier:depense_list' societe_slug=SOCIETE_SLUG %}">➡️ Accéder à la page Dépensier (liste + ajout)</a></p>
+  </div>
+
+  <script>
+    window.location.replace("{% url 'depensier:depense_list' societe_slug=SOCIETE_SLUG %}");
+  </script>
+{% endblock %}

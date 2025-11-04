@@ -1,0 +1,21 @@
+
+<!-- ========= FORME DES DEPENSES ========= -->
+<!--           CREATION Date : 27-09-2025 -->
+<!--           06:40
+<!-- Dernière modification :  -->
+<!-- ====================================== -->
+
+
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Ajouter une dépense</title></head>
+<body>
+  <h1>Ajouter une dépense</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+  </form>
+</body>
+</html>
+

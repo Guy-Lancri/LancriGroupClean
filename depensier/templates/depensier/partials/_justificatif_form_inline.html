@@ -1,0 +1,79 @@
+<!-- ====================================================
+   Projet      : LancriGroup
+   Module      : Depensier
+   Fichier     : templates/depensier/partials/_justificatif_form_inline.html
+   Auteur      : Nathalie (pour Guy)
+   Ticket      : 3.4.5 — Renommage libellés Documentation / Justificatif
+   Version     : v1.3
+   Dernière modif : 28-10-2025 16h55 (Europe/Madrid) 🕓
+   Description : Formulaire inline (HTMX) ajout justificatif — cohérent avec flux OCR (insertion rapide + reset).
+   Contexte    : utilisé dans home.html (#inline-justificatif-form-wrapper)
+   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\partials\_justificatif_form_inline.html
+==================================================== -->
+
+<form
+  id="form-inline-justificatif"
+  action="{% url 'depensier:inline_justificatif_upload' societe_slug=SOCIETE_SLUG %}"
+  method="post"
+  enctype="multipart/form-data"
+  hx-post="{% url 'depensier:inline_justificatif_upload' societe_slug=SOCIETE_SLUG %}"
+  hx-trigger="submit"
+  hx-target="#inline-justificatif-form-wrapper"
+  hx-swap="outerHTML"
+  hx-on::after-request="
+    if (event.detail.xhr && event.detail.xhr.response) {
+      try {
+        const data = JSON.parse(event.detail.xhr.response);
+        if (data.ok && data.row_html) {
+          const tbody = document.querySelector('#justificatif-tbody');
+          if (tbody) tbody.insertAdjacentHTML('afterbegin', data.row_html);
+          this.reset();
+        } else if (data.form_html) {
+          const wrap = document.querySelector('#inline-justificatif-form-wrapper');
+          if (wrap) wrap.outerHTML = data.form_html;
+        } else if (data.msg) {
+          alert(data.msg);
+        }
+      } catch(e){}
+    }"
+  class="card"
+  style="display:block; padding:1rem; border:1px solid #ccd6ff; border-radius:10px;
+         background:transparent; box-shadow:0 2px 6px rgba(0,0,0,0.06);"
+>
+  {% csrf_token %}
+  <input type="hidden" name="depense_id" value="{{ depense_id|default:'' }}"/>
+
+  <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:.75rem; align-items:end;">
+    <div>
+      <label for="{{ form.fichier.id_for_label }}"><strong>Documentation *</strong></label><br>
+      {{ form.fichier|add_class:"" }}
+      {% if form.fichier.errors %}<div class="err">{{ form.fichier.errors|join:', ' }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.langue.id_for_label }}"><strong>Langue</strong></label><br>
+      {{ form.langue }}
+      {% if form.langue.errors %}<div class="err">{{ form.langue.errors|join:', ' }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.est_original.id_for_label }}"><strong>Original ?</strong></label><br>
+      {{ form.est_original }}
+      {% if form.est_original.errors %}<div class="err">{{ form.est_original.errors|join:', ' }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div style="margin-top:.8rem;">
+    <label for="{{ form.note.id_for_label }}"><strong>Justificatif</strong></label><br>
+    {{ form.note }}
+    {% if form.note.errors %}<div class="err">{{ form.note.errors|join:', ' }}</div>{% endif %}
+  </div>
+
+  <div style="margin-top:1rem; text-align:right;">
+    <button type="submit"
+            style="background:#007bff; color:#fff; border:none;
+                   border-radius:5px; padding:.5rem 1rem; cursor:pointer; font-weight:700;">
+      📎 Joindre le justificatif
+    </button>
+  </div>
+</form>

@@ -1,0 +1,113 @@
+<!-- ==================================================== 
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : magasin_list.html
+     Auteur      : Guy (MAJ Nathalie)
+     Ticket      : 3.4.3_V3 / Inline Dépense + Magasin + Justificatif
+     Version     : v3.0
+     Créé le     : 01-10-2025 05H00 (Europe/Paris)
+     Dernière modif : 19-10-2025 🕓 08h10 (Europe/Madrid)
+     Description : Liste des magasins (V3) — bandeau fixe + fond blanc translucide + boutons verts
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_list.html
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .magasin-list-wrap {
+    margin: 12vh auto;
+    max-width: 960px;
+    padding: 24px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .magasin-list-wrap h1 {
+    color: #DAA520;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+  }
+  .magasin-list-wrap .actions { margin-bottom: 18px; }
+  .magasin-list-wrap .actions a { text-decoration: none; }
+  .magasin-list-wrap button {
+    padding: 8px 18px; border: none; border-radius: 6px; cursor: pointer;
+    background-color: #006400; color: #fff; transition: background-color .2s ease; margin-right: 10px;
+  }
+  .magasin-list-wrap button:hover { background-color: #228B22; }
+
+  table.mag-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.mag-table th, table.mag-table td { padding: 10px; border: 1px solid #ccc; text-align: left; }
+  table.mag-table thead th { background-color: #f2f2f2; }
+  table.mag-table tbody tr:nth-child(even) { background-color: #fafafa; }
+
+  .btn-secondary { background-color: #2F4F4F; }
+  .btn-secondary:hover { background-color: #3f6767; }
+  .btn-danger { background-color: #8B0000; }
+  .btn-danger:hover { background-color: #a60c0c; }
+</style>
+
+<div class="magasin-list-wrap">
+  <h1>Liste des magasins</h1>
+
+  <div class="actions">
+    <a href="{% url 'depensier:magasin_create' societe_slug=SOCIETE_SLUG %}">
+      <button>➕ Ajouter un magasin</button>
+    </a>
+    <a href="{% url 'depensier:depense_list' societe_slug=SOCIETE_SLUG %}">
+      <button class="btn-secondary">↩︎ Retour aux dépenses</button>
+    </a>
+  </div>
+
+  <table class="mag-table">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Ville</th>
+        <th>Pays</th>
+        <th>NIF / TVA</th>
+        <th>Téléphone</th>
+        <th>Email</th>
+        <th>Adresse</th>
+        <th style="width:180px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for magasin in magasins %}
+      <tr>
+        <td>{{ magasin.nom }}</td>
+        <td>{{ magasin.ville }}</td>
+        <td>{{ magasin.pays }}</td>
+        <td>{{ magasin.nif }}</td>
+        <td>{{ magasin.telephone }}</td>
+        <td>{{ magasin.email }}</td>
+        <td>{{ magasin.adresse }}</td>
+        <td>
+          <!-- Routes d’édition/suppression à définir dans un ticket dédié ; boutons présents pour la cohérence UI -->
+          <button type="button" class="btn-secondary" disabled>✏️ Modifier</button>
+          <button type="button" class="btn-danger" disabled>🗑️ Supprimer</button>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8">Aucun magasin trouvé.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_list.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\home.html -->
+{% endblock %}

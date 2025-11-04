@@ -1,0 +1,35 @@
+<!-- ========= Module Documents — Home =========
+     Fichier : templates/documents/home.html
+     Date    : 22-09-2025 17h20
+     Rôle    : Vue d’entrée du module documents
+========================================== -->
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><title>Vistia – Documents</title>
+  <style>
+    body{margin:0;font-family:Arial,sans-serif;
+      background:url("{% static 'dashboard/background/fond_s_tdb/fond_docs.png' %}") no-repeat center/cover fixed;color:#111}
+    .brand{position:fixed;top:14px;left:50%;transform:translateX(-50%);font-size:32px;font-weight:800;color:#D4AF37}
+    .content{padding:100px 20px;text-align:center}
+    .btn{position:fixed;bottom:20px;width:60px;height:60px}
+    .left{left:20px}.right{right:20px}
+    .btn img{width:100%;height:auto;display:block}
+  </style>
+</head>
+<body>
+  <div class="brand">Vistia — Documents</div>
+  <div class="content">
+    <h2>Contrats & Documents — {{ societe.slug|default:"vistia" }}</h2>
+    <p>Page en préparation.</p>
+  </div>
+  <a class="btn left" href="/" title="Fermer">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Fermer">
+  </a>
+  <a class="btn right" href="{% url 'vistia:societe_home' societe_slug=societe.slug %}" title="Retour">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Retour">
+  </a>
+</body>
+</html>

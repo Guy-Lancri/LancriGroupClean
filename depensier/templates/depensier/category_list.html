@@ -1,0 +1,188 @@
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : category_list.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + UI harmonisée
+     Version     : v2.0
+     Créé le     : 16-10-2025 🕓 14h30 (Europe/Paris)
+     Description : Liste des catégories de dépenses — version V3 unifiée
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_list.html
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .category-list-wrap{
+    margin:12vh auto;
+    max-width:900px;
+    padding:24px;
+    background:rgba(255,255,255,.85);
+    border-radius:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .category-list-wrap h1{
+    color:#DAA520;
+    font-weight:700;
+    margin:0 0 16px 0;
+  }
+  .actions{ margin-bottom:18px; }
+  .actions a{ text-decoration:none; }
+  .actions button{
+    padding:8px 18px; border:none; border-radius:6px;
+    background-color:#006400; color:#fff; cursor:pointer; margin-right:10px;
+    transition:background-color .2s ease;
+  }
+  .actions button:hover{ background-color:#228B22; }
+
+  table.cat-table{
+    width:100%; border-collapse:collapse; font-size:15px;
+  }
+  table.cat-table th, table.cat-table td{
+    padding:10px; border:1px solid #ccc; text-align:left;
+  }
+  table.cat-table thead th{ background:#f2f2f2; }
+  table.cat-table tbody tr:nth-child(even){ background:#fafafa; }
+</style>
+
+<div class="category-list-wrap">
+  <h1>Liste des catégories</h1>
+
+  <div class="actions">
+    <a href="{% url 'depensier:category_create' %}"><button>➕ Ajouter une catégorie</button></a>
+    <a href="{% url 'depensier:depense_list' %}"><button>↩︎ Retour aux dépenses</button></a>
+  </div>
+
+  <table class="cat-table">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Parent</th>
+        <th>Portée</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+      <tr>
+        <td>{{ category.name }}</td>
+        <td>{% if category.parent %}{{ category.parent.name }}{% else %}-{% endif %}</td>
+        <td>{{ category.get_scope_display }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3">Aucune catégorie trouvée.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_list.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_form.html -->
+{% endblock %}
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : category_list.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + UI harmonisée
+     Version     : v2.0
+     Créé le     : 16-10-2025 🕓 14h30 (Europe/Paris)
+     Description : Liste des catégories de dépenses — version V3 unifiée
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_list.html
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .category-list-wrap{
+    margin:12vh auto;
+    max-width:900px;
+    padding:24px;
+    background:rgba(255,255,255,.85);
+    border-radius:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .category-list-wrap h1{
+    color:#DAA520;
+    font-weight:700;
+    margin:0 0 16px 0;
+  }
+  .actions{ margin-bottom:18px; }
+  .actions a{ text-decoration:none; }
+  .actions button{
+    padding:8px 18px; border:none; border-radius:6px;
+    background-color:#006400; color:#fff; cursor:pointer; margin-right:10px;
+    transition:background-color .2s ease;
+  }
+  .actions button:hover{ background-color:#228B22; }
+
+  table.cat-table{
+    width:100%; border-collapse:collapse; font-size:15px;
+  }
+  table.cat-table th, table.cat-table td{
+    padding:10px; border:1px solid #ccc; text-align:left;
+  }
+  table.cat-table thead th{ background:#f2f2f2; }
+  table.cat-table tbody tr:nth-child(even){ background:#fafafa; }
+</style>
+
+<div class="category-list-wrap">
+  <h1>Liste des catégories</h1>
+
+  <div class="actions">
+    <a href="{% url 'depensier:category_create' %}"><button>➕ Ajouter une catégorie</button></a>
+    <a href="{% url 'depensier:depense_list' %}"><button>↩︎ Retour aux dépenses</button></a>
+  </div>
+
+  <table class="cat-table">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Parent</th>
+        <th>Portée</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+      <tr>
+        <td>{{ category.name }}</td>
+        <td>{% if category.parent %}{{ category.parent.name }}{% else %}-{% endif %}</td>
+        <td>{{ category.get_scope_display }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3">Aucune catégorie trouvée.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_list.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_form.html -->
+{% endblock %}

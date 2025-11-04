@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : depensier_list.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.1_V3 / Prototype bandeau-titre fixe
+#   Version     : v2.0
+#   Créé le     : 15-10-2025 (Europe/Paris)
+#   Dernière modif : 16-10-2025 🕓 08h35 (Europe/Paris)
+#   Description : Prototype bandeau-titre fixe Dépensier — version de test avant intégration globale
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depensier_list.html
+# ==================================================== #}
+
+{% block title %}Dépensier — Liste{% endblock %}
+
+{% block content %}
+<!-- MARQUEUR TEST : DEPENSIER_LIST_BANNER_OK -->
+
+<style>
+  .depensier-banner {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #DAA520;
+    color: #000;
+    text-align: center;
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 1.3em;
+    border-bottom: 1px solid rgba(0,0,0,.15);
+  }
+  .depensier-content {
+    padding-top: 8px;
+  }
+</style>
+
+<div class="depensier-banner">
+  {% if societe_name %}
+    Société → DÉPENSIER – {{ societe_name }}
+  {% elif client_name %}
+    Privé / Location → DÉPENSIER – {{ client_name }}
+  {% else %}
+    DÉPENSIER
+  {% endif %}
+</div>
+
+<div class="depensier-content">
+  {# Contenu de la liste à insérer ici (table, filtres, etc.) #}
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depensier_list.html
+-->
+{% endblock %}

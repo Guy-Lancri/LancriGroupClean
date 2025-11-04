@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Compta
+#   Fichier     : home.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.7d / Application universelle des icônes structurelles
+#   Version     : v2.4 (fix liens dynamiques)
+#   Description : TDB Compta — correction lien tuile Dépensier (/liste/) + slug dynamique
+#   Chemin      : C:\Users\Guy\LancriGroup\compta\templates\compta\home.html
+# ==================================================== #}
+
+{% block title %}TDB Compta{% endblock %}
+
+{% block content %}
+  <!-- MARQUEUR TEST : COMPTA_HOME_UI03_TILE_V24 -->
+
+  {% with slug=SOCIETE_SLUG|default:"vistia" %}
+
+  <!-- Escalator : retour au TDB LancriGroup -->
+  <a href="/dashboard/" title="Retour TDB Lancri Group (Escalator)"
+     style="position:fixed; left:16px; bottom:16px; z-index:10000;">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator" width="44" height="44">
+  </a>
+
+  <!-- Escalier : remonter vers TDB Société -->
+  <a href="/s/{{ slug }}/" title="Monter vers TDB Société (Escalier)"
+     style="position:fixed; right:16px; bottom:16px; z-index:10000;">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier" width="44" height="44">
+  </a>
+
+  <!-- Bloc des deux tuiles verticales -->
+  <div style="position:fixed; left:24px; bottom:120px; z-index:9000;
+              display:flex; flex-direction:column; gap:60px; align-items:center;">
+
+    <!-- Tuile Dépensier (→ /liste/ dynamique) -->
+    <a href="{% url 'depensier:depense_list' slug %}"
+       title="Accéder au module Dépensier"
+       style="display:block; width:123px; height:70px; border-radius:14px; overflow:hidden;
+              box-shadow:0 6px 12px rgba(0,0,0,.35); background:#fff;">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_vistia/tuile_depensier.png' %}"
+           alt="Dépensier" style="width:100%; height:100%; object-fit:cover;">
+    </a>
+
+    <!-- Tuile Compta -->
+    <a href="/s/{{ slug }}/compta/"
+       title="Recharger le module Compta"
+       style="display:block; width:123px; height:70px; border-radius:14px; overflow:hidden;
+              box-shadow:0 6px 12px rgba(0,0,0,.35); background:#fff;">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_vistia/tuile_compta.png' %}"
+           alt="Compta" style="width:100%; height:100%; object-fit:cover;">
+    </a>
+  </div>
+
+  <div class="tiles" style="padding-bottom:88px;">
+    <!-- Zone principale des futures tuiles Compta -->
+  </div>
+
+  {% endwith %}
+{% endblock %}

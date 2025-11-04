@@ -1,0 +1,71 @@
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : magasin_form.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + style inline Magasin
+     Version     : v2.0
+     Créé le     : 01-10-2025 05H00 (Europe/Paris)
+     Dernière modif : 19-10-2025 🕓 08h05 (Europe/Paris)
+     Description : Formulaire de création d’un magasin (V3) + intégration du bandeau-titre fixe
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_form.html
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .magasin-form-wrap {
+    margin: 12vh auto;
+    max-width: 640px;
+    border: 2px dotted red;
+    padding: 24px 32px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.8);
+  }
+  .magasin-form-wrap h1 {
+    color: red;
+    font-weight: 700;
+    text-align: left;
+    margin-bottom: 18px;
+  }
+  .magasin-form-wrap table { width: 100%; }
+  .magasin-form-wrap .errorlist {
+    color:#a00; margin:6px 0 0 0; padding:0; list-style:none; font-size:.95em;
+  }
+  .magasin-form-wrap button {
+    margin-top: 18px; padding: 8px 18px; border: none; border-radius: 6px;
+    background-color: #006400; color: #fff; cursor: pointer;
+  }
+  .magasin-form-wrap button:hover { background-color: #228B22; }
+  .magasin-form-wrap a { margin-left: 10px; color: red; text-decoration: none; }
+</style>
+
+<div class="magasin-form-wrap">
+  <h1>AJOUT D’UN MAGASIN</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <table>
+      {{ form.as_table }}
+    </table>
+    <button type="submit">✅ Enregistrer</button>
+    <a href="{% url 'depensier:magasin_list' societe_slug=SOCIETE_SLUG %}">❌ Annuler</a>
+  </form>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_form.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_list.html -->
+{% endblock %}

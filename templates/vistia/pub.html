@@ -1,0 +1,71 @@
+<!-- ====================================================
+#   Projet      : LancriGroup
+#   Module      : Vistia
+#   Fichier     : pub.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 — Correction `NoReverseMatch` (societe namespace)
+#   Version     : v1.1
+#   Créé le     : 24-09-2025 07H30 (Europe/Paris)
+#   Dernière modif : 21-10-2025 17H55 (Europe/Madrid)
+#   Description : Page Publicité & Annonces — namespace corrigé “societes”
+#   Chemin      : C:\Users\Guy\LancriGroup\templates\vistia\pub.html
+# ====================================================
+# [diff]
+# - href="{% url 'vistia:societe_home' ... %}"
+# + href="{% url 'societes:societe_home' ... %}"
+-->
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Vistia – Publicité</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("{% static 'dashboard/background/fond_s_tdb/fond_pub.png' %}") no-repeat center/cover fixed;
+    }
+    .brand {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 36px;
+      font-weight: 800;
+      color: #D4AF37;
+    }
+    .content {
+      padding: 100px 20px;
+      color: #111;
+      text-align: center;
+    }
+    .footer-btn {
+      position: fixed;
+      bottom: 20px;
+      width: 60px;
+      height: 60px;
+    }
+    .left { left: 20px; }
+    .right { right: 20px; }
+    .footer-btn img { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <div class="brand">Vistia — Publicité</div>
+
+  <div class="content">
+    <h2>Publicité & Annonces – {{ societe.slug|default:"vistia" }}</h2>
+    <p>Page en préparation.</p>
+  </div>
+
+  <a class="footer-btn left" href="/" title="Fermer">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Fermer">
+  </a>
+
+  <a class="footer-btn right" href="{% url 'societes:societe_home' societe_slug=societe.slug %}" title="Retour">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Retour">
+  </a>
+</body>
+</html>

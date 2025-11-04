@@ -1,0 +1,81 @@
+/* ====================================================
+   Projet      : LancriGroup
+   Module      : Dashboard
+   Fichier     : base.css
+   Auteur      : Nathalie (pour Guy)
+   Ticket      : 3.4.5 — Style de base global
+   Version     : v1.1
+   Créé le     : 23-10-2025 19h46
+   Modifié le  : 24-10-2025 🕓 05h36 (Europe/Madrid)
+   Description : Feuille de style minimale + champs compacts (hauteur ÷2 forcée)
+   Chemin	: C:\Users\Guy\LancriGroup\dashboard\static\dashboard\css\base.css
+   ==================================================== */
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #eaf0ff;
+  color: #111;
+}
+
+h1, h2, h3 {
+  color: #002a6d;
+  margin-top: 0.6em;
+  margin-bottom: 0.3em;
+}
+
+a {
+  color: #003d99;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  padding: 8px 10px;
+  border-bottom: 1px dotted #a7baf5;
+}
+
+th {
+  background: #d6e3ff;
+  text-align: left;
+}
+
+/* === Champs de saisie compacts (hauteur ÷2 forcée) === */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="email"],
+input[type="search"],
+select,
+textarea,
+.form-control {
+  height: 28px !important;
+  padding: 2px 6px !important;
+  line-height: 1.1 !important;
+  font-size: 14px !important;
+  border-radius: 6px !important;
+  border: 1px solid #ccc !important;
+  box-sizing: border-box !important;
+}
+
+/* textarea légèrement plus haut */
+textarea {
+  height: 48px !important;
+  line-height: 1.2 !important;
+  resize: vertical !important;
+}
+
+/* Sélecteurs plus homogènes sur Chrome/Edge */
+select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}

@@ -1,0 +1,18 @@
+
+<!-- ========= TDB Société — Base commune =========
+     Fichier : templates/societes/base_societe.html
+     Date    : 23-09-2025 06h55
+     Rôle    : Layout commun des TDB sociétés (fond depuis THEME)
+================================================= -->
+{% load static %}
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>{% block title %}{% endblock %}</title>
+  </head>
+  <body style="background-image:url('{% static THEME.background %}');
+               background-size:cover; background-position:center; margin:0;">
+    {% block content %}{% endblock %}
+  </body>
+</html>

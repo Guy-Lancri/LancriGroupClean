@@ -1,0 +1,82 @@
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : _magasin_inline_form.html
+#   Auteur      : Nathalie
+#   Ticket      : 3.4.5 — Ajout d’une dépense / magasin
+#   Version     : v1.0
+#   Créé le     : 25-10-2025 🕓 08h40 (Europe/Madrid)
+#   Description : Mini-formulaire contextuel (inline) pour l’ajout rapide d’un magasin
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\partials\_magasin_inline_form.html
+#   MARQUEUR TEST : INLINE_MAGASIN_OK
+# ==================================================== #}
+
+<div id="inline-magasin-form" class="inline-magasin-form">
+  <div class="inline-magasin-head">🆕 Nouveau magasin</div>
+  <div class="inline-magasin-grid">
+    <input type="text" id="magasin-nom" placeholder="Nom du magasin" required />
+    <input type="text" id="magasin-ville" placeholder="Ville (optionnel)" />
+    <input type="text" id="magasin-pays" placeholder="Pays (optionnel)" />
+    <button id="btn-save-magasin" class="btn-save-magasin" type="button">💾</button>
+  </div>
+</div>
+
+<style>
+.inline-magasin-form{
+  margin-top:8px;
+  padding:10px;
+  border:1px solid var(--danger);
+  border-radius:10px;
+  background:var(--tile-bg);
+  animation:fadeIn .3s ease;
+}
+.inline-magasin-head{
+  color:var(--danger);
+  font-weight:800;
+  margin-bottom:6px;
+}
+.inline-magasin-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr 1fr 48px;
+  gap:8px;
+  align-items:center;
+}
+.inline-magasin-grid input{
+  height:28px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:0 8px;
+  font-size:12px;
+}
+.btn-save-magasin{
+  height:30px;
+  font-weight:800;
+  cursor:pointer;
+}
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+</style>
+
+<script>
+(function(){
+  const btnSave = document.getElementById('btn-save-magasin');
+  const nom = document.getElementById('magasin-nom');
+  const ville = document.getElementById('magasin-ville');
+  const pays = document.getElementById('magasin-pays');
+
+  if(btnSave){
+    btnSave.addEventListener('click', ()=>{
+      const data = {
+        nom: nom.value.trim(),
+        ville: ville.value.trim(),
+        pays: pays.value.trim()
+      };
+      if(!data.nom){ nom.focus(); return; }
+
+      // Étape suivante : appel HTMX pour enregistrement (vue magasin_add_inline)
+      // placeholder sans action pour cette étape
+      btnSave.textContent = '✅';
+      setTimeout(()=>{ btnSave.textContent = '💾'; }, 1500);
+    });
+  }
+})();
+</script>

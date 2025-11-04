@@ -1,0 +1,61 @@
+<!--
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dashboard (Archive)
+#   Fichier     : base_old_2025-10-03.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 / TDB Dépensier (fond + tuiles)
+#   Version     : v1.12 (archive)
+#   Créé le     : 03-10-2025
+#   Dernière modif : 04-10-2025 03h40 (Europe/Paris)
+#   Description : ARCHIVE — contient une ancienne version de depensier/home.html ;
+#                 ⚠️ ce fichier n'est pas un layout "dashboard/base.html" et ne doit pas être étendu.
+#                 Marqueur visuel : DEPENSIER_HOME_OK
+# ====================================================
+-->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dépensier — TDB{% endblock %}
+
+{% block content %}
+  <!-- MARQUEUR TEST : DEPENSIER_HOME_OK -->
+  <div style="position:fixed;top:8px;right:8px;padding:6px 10px;background:#ff0;color:#000;z-index:9999;font-weight:bold;border-radius:6px;">
+    DEPENSIER HOME
+  </div>
+
+  <h1 style="color:white; text-shadow:0 0 6px black; margin:20px 0 10px;">Tableau de bord — Dépensier</h1>
+
+  <div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start;margin-top:10px;">
+    <!-- Tuile : Liste des dépenses -->
+    <a style="position:relative;width:130px;height:65px;overflow:hidden;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:block;"
+       href="liste/">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_liste_depense.png' %}" alt="Liste des dépenses"
+           style="width:100%;height:100%;object-fit:cover;display:block;">
+      <span style="position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 0 6px rgba(0,0,0,0.7);padding:0 6px;">
+        Liste
+      </span>
+    </a>
+
+    <!-- Tuile : Ajouter une dépense -->
+    <a style="position:relative;width:130px;height:65px;overflow:hidden;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:block;"
+       href="create/">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_ajout_depenses.png' %}" alt="Ajouter Dépense"
+           style="width:100%;height:100%;object-fit:cover;display:block;">
+      <span style="position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 0 6px rgba(0,0,0,0.7);padding:0 6px;">
+        Ajouter
+      </span>
+    </a>
+
+    <!-- Tuile : Documents -->
+    <a style="position:relative;width:130px;height:65px;overflow:hidden;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:block;"
+       href="documents/">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_doc.png' %}" alt="Documents Dépenses"
+           style="width:100%;height:100%;object-fit:cover;display:block;">
+      <span style="position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 0 6px rgba(0,0,0,0.7);padding:0 6px;">
+        Documents
+      </span>
+    </a>
+  </div>
+{% endblock %}

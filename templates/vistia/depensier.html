@@ -1,0 +1,105 @@
+<!-- ====================================================
+#   Projet      : LancriGroup
+#   Module      : Vistia
+#   Fichier     : depensier.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 — Correction `NoReverseMatch` (societe namespace)
+#   Version     : v1.2
+#   Créé le     : 25-09-2025 04H15 (Europe/Paris)
+#   Dernière modif : 21-10-2025 18H25 (Europe/Madrid)
+#   Description : Page Vistia – Dépensier (socle avec tableau vide et navigation)
+#                 Namespace corrigé “societes”
+#   Chemin      : C:\Users\Guy\LancriGroup\templates\vistia\depensier.html
+# ====================================================
+# [diff]
+# - href="{% url 'vistia:societe_home' ... %}"
+# + href="{% url 'societes:societe_home' ... %}"
+-->
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Vistia – Dépensier</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("{% static 'dashboard/background/vistia/fond_compta/fond_depensier.png' %}")
+                  no-repeat center/cover fixed;
+      color: #1a1a1a;
+    }
+    .brand {
+      text-align: center;
+      margin: 20px 0;
+      font-size: 32px;
+      font-weight: bold;
+      color: #D4AF37;
+    }
+    .icon {
+      display: block;
+      margin: 0 auto 20px auto;
+      width: 120px;
+      height: 120px;
+    }
+    .content {
+      padding: 40px 20px;
+      text-align: center;
+    }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      min-width: 60%;
+      background: #fffaa8;
+      opacity: .95;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+    }
+    .btn {
+      position: fixed;
+      bottom: 20px;
+      width: 60px;
+      height: 60px;
+    }
+    .left { left: 20px; }
+    .right { right: 20px; }
+    .btn img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">Vistia — Dépensier</div>
+
+  <!-- Icône Dépensier -->
+  <img class="icon" src="{% static 'dashboard/icons/vistia_icones/s_tdb/icone_depensier.png' %}" alt="Icône Dépensier">
+
+  <div class="content">
+    <h2>Dépenses – {{ societe.slug }}</h2>
+    <p>Liste vide pour l’instant (socle OK).</p>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Catégorie</th><th>Montant</th><th>Commentaire</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="4">Aucune dépense enregistrée.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bouton fermer -->
+  <a class="btn left" href="/" title="Fermer">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Fermer">
+  </a>
+
+  <!-- Bouton retour -->
+  <a class="btn right" href="{% url 'societes:societe_home' societe_slug=societe.slug %}" title="Retour">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Retour">
+  </a>
+</body>
+</html>

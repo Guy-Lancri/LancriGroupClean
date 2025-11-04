@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : depense_list.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.6 / Liste des dépenses (structure UI)
+#   Version     : v2.1
+#   Créé le     : 26-09-2025
+#   Dernière modif : 12-10-2025 18h05 (Europe/Paris)
+#   Description : Liste des dépenses centrée + tuiles verticales à gauche (140x60) + fond couleur
+#                 Désactivation du fond image parent via extra_head
+#                 Escalator (retour TDB Vistia) + Escalier (remonter d’un étage)
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_list.html
+# ==================================================== #}
+
+{% block title %}Liste des dépenses{% endblock %}
+
+{% block extra_head %}
+  <style>
+    /* Neutralise le fond image défini dans base.html et force un fond couleur */
+    body{
+      background-image: none !important;
+      background-color: #f0f4f9 !important;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<style>
+  .page-wrap {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 40px;
+    gap: 60px;
+  }
+
+  /* Colonne tuiles gauche */
+  .tiles {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 160px;
+    margin-top: 8vh;
+  }
+
+  .tile {
+    display: block;
+    width: 140px;
+    height: 60px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    background: #fff;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  }
+  .tile img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+
+  /* Tableau au centre */
+  .table-wrap { flex: 1; text-align: center; }
+
+  h1 {
+    color: #DAA520;
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0,0,0,.25);
+    margin-bottom: 24px;
+  }
+
+  table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    width: 90%;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  }
+  th, td { border: 1px solid #ccc; padding: 8px 10px; }
+  th { background: #f8f8f8; font-weight: 600; }
+
+  /* Escalier / Escalator */
+  .esc-btn { position: fixed; z-index: 2147480000; display: inline-block; filter: drop-shadow(0 0 6px black); }
+  .esc-left  { bottom: 24px; left: 24px; }
+  .esc-right { bottom: 24px; right: 24px; }
+  .esc-btn img { width: 56px; height: 56px; object-fit: contain; }
+</style>
+
+<div class="page-wrap">
+  <!-- Tuiles verticales -->
+  <div class="tiles">
+    <a class="tile" href="{% url 'depensier:depense_list' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_vistia/tuile_du_depensier/liste_depense.png' %}" alt="Liste des dépenses">
+    </a>
+    <a class="tile" href="{% url 'depensier:depense_create' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_vistia/tuile_du_depensier/ajout_depense.png' %}" alt="Ajouter une dépense">
+    </a>
+  </div>
+
+  <!-- Tableau centré -->
+  <div class="table-wrap">
+    <h1>Liste des dépenses</h1>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Montant</th>
+          <th>Catégorie</th>
+          <th>Commentaire</th>
+          <th>Justificatif</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for depense in depenses %}
+        <tr>
+          <td>{{ depense.date }}</td>
+          <td>{{ depense.montant }} €</td>
+          <td>{{ depense.category }}</td>
+          <td>{{ depense.commentaire }}</td>
+          <td>
+            {% if depense.justificatif %}
+              <a href="{{ depense.justificatif.url }}">Voir fichier</a>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Aucune dépense enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Escalator : retour TDB Vistia -->
+<a class="esc-btn esc-left" href="/s/vistia/" title="Escalator">
+  <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+</a>
+
+<!-- Escalier : monter d’un étage -->
+<a class="esc-btn esc-right" href="/s/vistia/depensier/" title="Escalier">
+  <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+</a>
+{% endblock %}

@@ -1,0 +1,43 @@
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : depense_form.html
+#   Auteur      : Nathalie
+#   Ticket      : 3.4.3 — Saisie & Ajustements
+#   Version     : v2.0
+#   Créé le     : 15-10-2025
+#   Dernière modif : 15-10-2025 18H05 (Europe/Madrid) 🕓
+#   Description : Formulaire création/ajustement dépense
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_form.html
+# ==================================================== #}
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_ajustement %}Ajustement{% else %}Nouvelle dépense{% endif %}{% endblock %}
+
+{% block content %}
+<!-- MARQUEUR TEST : DEPENSE_FORM_OK -->
+<div class="container" style="max-width: 720px; margin: 0 auto;">
+  <h2 style="margin: 12px 0; text-align:center;">
+    {% if is_ajustement %}Créer un ajustement{% else %}Ajouter une dépense{% endif %}
+  </h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div>
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-weight:600;">{{ field.label }}</label>
+          {{ field }}
+          <div style="color:#b00; font-size: .9em;">{{ field.errors }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+      <button type="submit">Enregistrer</button>
+      <a href="#" onclick="history.back(); return false;">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

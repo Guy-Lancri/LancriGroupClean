@@ -1,0 +1,246 @@
+cette note finale regroupe la mise en place de la fiche dépense, la fiche traduction, la fiche sous catégories
+
+Excellent 👌 Guy — voici la **note finale fusionnée** et consolidée,
+réunissant **toutes les décisions validées** (ajout inline, gestion multilingue, justificatifs, sous-catégories, compatibilité future).
+C’est **le fichier unique 3.4.3_V3.md** à conserver dans ton CDC.
+
+---
+
+# 📘 Cahier des Charges — Dépensier V3
+
+## Ticket 3.4.3_V3 — Encodage Inline, Justificatifs & Hiérarchie Catégories
+
+**Version :** 3.4.3_V3 consolidée
+**Date :** 18-10-2025
+**Auteurs :** Guy / Nathalie / Bernard
+**Chemin :**
+
+```
+C:\Users\Guy\LancriGroup\docs\cahier_de_charge 3.4 depensier\3.4 V3\3.4.3_V3.md
+```
+
+---
+
+## 🧱 1️⃣ Structure générale
+
+Le **Dépensier V3** repose sur **une seule page principale** :
+
+```
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\home.html
+```
+
+### Contenu de la page
+
+* **Bandeau doré fixe** (#DAA520)
+* **Colonne gauche (tuiles verticales)** :
+  1️⃣ ➕ Ajouter une dépense
+  2️⃣ 🏬 Ajouter un magasin / fournisseur
+  3️⃣ 📊 Planning Gantt
+  4️⃣ 📈 Graphiques
+* **Zone centrale** :
+
+  * Tableau “Liste des Dépenses” (fond blanc arrondi, type carte)
+  * Blocs de saisie inline (dépense et magasin)
+* **Escalator / Escalier** fixes en bas de page.
+
+---
+
+## 💼 2️⃣ Ajout d’une dépense inline
+
+### 🎯 Objectif
+
+Créer une dépense **sans changer de page**.
+
+### 💡 Déroulement visuel
+
+* Clic sur **“➕ Ajouter une dépense”** → le tableau remonte à mi-écran, environ 2 lignes sous la tuile *Graphiques*.
+* Dans la colonne de gauche, s’affiche :
+
+  > **AJOUT D’UNE DÉPENSE** (en rouge et gras)
+* Un **bloc rouge pointillé** s’ouvre avec :
+
+  * 📅 **Date** — calendrier (date du jour par défaut)
+  * 💶 **Montant**
+  * 🧩 **Catégorie**
+  * 🏬 **Magasin** (liste + option “+ Nouveau”)
+  * 📝 **Commentaire**
+  * 📎 **Justificatif** — upload (PDF / JPG / PNG)
+
+### ✅ Validation / ❌ Annulation
+
+* Boutons à droite : **✅ Valider / ❌ Annuler**
+* **Validation :**
+
+  * la dépense est enregistrée,
+  * le bloc se ferme,
+  * la ligne apparaît dans le tableau.
+* **Annulation :**
+
+  * le bloc disparaît immédiatement (aucune donnée enregistrée).
+* **Raccourcis :**
+
+  * `Entrée` → Valider
+  * `Échap` → Annuler
+
+### 📎 Justificatif — numérotation interne
+
+Le champ *Justificatif* affiche une **numérotation interne** (semaine, mois, année)
+pour faciliter le suivi des achats par période.
+
+---
+
+## 🏬 3️⃣ Ajout d’un magasin inline
+
+### 🎯 Objectif
+
+Créer un magasin ou fournisseur **pendant la saisie** d’une dépense.
+
+### 💡 Déroulement visuel
+
+* Depuis le champ **Magasin**, clic sur “+ Nouveau magasin”.
+* Un **bloc rouge pointillé** apparaît **3 lignes plus bas** que celui de la dépense.
+* Champs :
+
+  * 🏷️ Nom (obligatoire)
+  * 🪪 NIF / CIF
+  * 🏠 Adresse / Ville / Pays
+  * ☎️ Téléphone / Email (facultatifs)
+* Boutons : **✅ Valider / ❌ Annuler**
+* Après validation :
+
+  * le magasin est ajouté à la base,
+  * sélectionné automatiquement dans la dépense,
+  * le bloc disparaît.
+
+### 🧱 Règle UX
+
+> Le bloc “Ajout d’un magasin” reste toujours **3 lignes plus bas**
+> que celui de la dépense pour éviter toute confusion.
+
+---
+
+## 🗂️ 4️⃣ Catégories et sous-catégories
+
+### 🎯 Objectif
+
+Permettre une **analyse fine** des dépenses et achats détaillés.
+
+### 🧩 Structure
+
+* **Catégorie principale** : ex. Alimentation, Santé, Véhicule, etc.
+* **Sous-catégorie** : ex. Pain, Médicament, Essence, etc.
+* Une **dépense principale (parent)** peut contenir plusieurs **sous-lignes enfants** :
+
+  * libellé, catégorie, sous-catégorie, quantité, prix unitaire, total.
+* Le total des sous-lignes doit **égaler** le montant global de la dépense.
+
+### 🔍 Analyse
+
+Le système permet :
+
+* le calcul du **prix moyen par unité**,
+* la **variation des prix** dans le temps,
+* la **répartition par magasin** ou catégorie.
+
+---
+
+## 🌐 5️⃣ Gestion documentaire multilingue
+
+### 🎯 Objectif
+
+Gérer et afficher les justificatifs dans la **langue d’origine et la langue de travail**.
+
+### Fonctionnement
+
+* Tous les justificatifs sont **archivés dans leur langue d’origine**.
+* Le Dépensier affiche par défaut la **version traduite** (langue utilisateur).
+* Les deux fichiers sont **liés** :
+
+  * `/originaux/` → version originale
+  * `/traductions/` → version traduite
+
+### Champs
+
+* `langue_originale` (ex. “es”)
+* `langue_traduite` (ex. “fr”)
+* `justificatif_original` / `justificatif_traduit`
+
+---
+
+## 🔠 6️⃣ Indicateur visuel de traduction
+
+### Affichage compact
+
+Colonne “Justificatif” :
+
+```
+#0042                     🌐 es→fr
+```
+
+* **#0042** = numéro interne
+* **🌐 es→fr** = code langue
+  Alignement : gauche / droite
+
+### Tooltip
+
+> “Traduit de l’espagnol vers le français”
+
+### Détails
+
+* Icône 10–12 px
+* Dossier : `/static/dashboard/icons/langues/`
+
+---
+
+## 📊 7️⃣ Recherche et filtres
+
+Recherche sur :
+
+* Date, Commentaire, Montant, Catégorie, Magasin.
+* Conversion automatique du montant (`Cast`) pour la recherche numérique.
+  Filtres :
+* `date_min`, `date_max`, `cat`, `q`
+  Affichage dynamique sans rechargement complet.
+
+---
+
+## 💾 8️⃣ Archivage bilingue
+
+* Dossier :
+
+  ```
+  /media/justificatifs/<societe_slug>/<année>/
+  ```
+* Versions originale et traduite liées par ID commun.
+
+---
+
+## 🧩 9️⃣ Compatibilité future
+
+Cette structure est déjà prête pour :
+
+* la **reconnaissance OCR** automatique (Dépensier V4),
+* le **suivi statistique multi-sociétés**,
+* l’**analyse budgétaire annuelle** par catégorie et sous-catégorie.
+
+---
+
+## 🧪 10️⃣ Tests à prévoir
+
+| N°  | Test                       | Résultat attendu                              |
+| --- | -------------------------- | --------------------------------------------- |
+| 1️⃣ | Ajout d’une dépense inline | Bloc rouge visible + validation OK            |
+| 2️⃣ | Ajout d’un magasin inline  | Bloc rouge 3 lignes plus bas + auto-sélection |
+| 3️⃣ | Téléversement justificatif | Version traduite + 🌐 visible                 |
+| 4️⃣ | Filtrage / Recherche       | Résultats corrects                            |
+| 5️⃣ | Vérification multilingue   | Original + traduction liés                    |
+
+---
+
+✅ **Validation Bernard — 18-10-2025**
+Cette version devient la **référence officielle du ticket 3.4.3 V3**
+et remplace toutes les sous-versions précédentes (3.4.3b, c, d).
+
+---
+
+Souhaites-tu que je te le génère en **fichier `.md` prêt à enregistrer** (avec l’horodatage intégré en en-tête) ?

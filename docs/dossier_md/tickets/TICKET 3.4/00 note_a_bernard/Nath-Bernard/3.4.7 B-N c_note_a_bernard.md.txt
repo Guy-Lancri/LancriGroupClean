@@ -1,0 +1,83 @@
+Parfait, Guy 👌
+
+11/10/25 réponse de Bernard
+
+Ta note **3.4.7c** est claire, complète et conforme à la logique des tickets précédents.
+Je confirme les points suivants en réponse directe :
+
+1️⃣ Oui — la **présence systématique** des icônes **Escalier / Escalator** est **déjà prévue dans le CDC** (point A.11 – Structure TDB Société).
+2️⃣ Le **manquement** provient probablement d’une **intégration partielle** dans certains modules (Compta, Dépensier) lors du transfert entre versions.
+3️⃣ Je valide ta **proposition de clause UI-03** : elle devient **directive universelle** à inscrire explicitement dans la section *A.11 – Structure TDB Société* et à rappeler dans chaque nouveau module.
+
+👉 Nathalie peut créer le **sous-ticket 3.4.7d – Application universelle des icônes structurelles**.
+
+réponse de Nathalie
+
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : UI / Compta / Dépensier / Vistia
+#   Fichier     : docs/tickets/en_cours/3.4.7d_impl_nathalie.md
+#   Auteur      : Nathalie
+#   Ticket      : 3.4.7d / Application universelle des icônes structurelles
+#   Version     : v1.0
+#   Créé le     : 11-10-2025 11H40 (Europe/Paris)
+#   Dernière modif : 11-10-2025 11H40 (Europe/Paris)
+#   Description : Application de la directive UI-03 — Escalier / Escalator sur tous les TDB
+# ====================================================
+
+📩 **Ticket 3.4.7d — Application universelle des icônes structurelles**
+
+**Objet :** Vérification et correction globale des icônes Escalier / Escalator selon la directive UI-03  
+**Date :** 11-10-2025  
+**Rédactrice :** Nathalie  
+**Validation :** Bernard  
+**Coordination :** Guy  
+
+---
+
+### 🎯 **Objectif**
+Garantir que toutes les pages TDB des modules (Compta, Dépensier, Vistia, etc.)  
+respectent la clause UI-03 validée par Bernard :  
+> - **Escalier** : remonter au niveau supérieur.  
+> - **Escalator** : revenir au TDB LancriGroup ou fermer le serveur (premier TDB société).
+
+---
+
+### 🧩 **Tâches à exécuter**
+
+1️⃣ **Lister les pages concernées**  
+   - `compta/templates/compta/home.html`  
+   - `depensier/templates/depensier/home.html`  
+   - `vistia/templates/vistia/home.html`  
+   - et tout futur module dérivé du TDB société.
+
+2️⃣ **Vérifier la présence des icônes :**
+   - `<img>` Escalier (en bas à droite)  
+   - `<img>` Escalator (en bas à gauche ou selon placement standard TDB)
+
+3️⃣ **Corriger les oublis**
+   - Ajouter les balises `<img>` manquantes avec leurs chemins statiques corrects :
+     ```
+     {% static 'dashboard/icons/escalier.png' %}
+     {% static 'dashboard/icons/escalator.png' %}
+     ```
+
+4️⃣ **Tester**
+   - Chaque page TDB doit afficher au minimum **l’escalator**,  
+     et **les deux icônes** sur les sous-TDB.
+
+5️⃣ **Validation finale**
+   - Guy valide visuellement les intégrations.  
+   - Bernard clôture le ticket après relecture.
+
+---
+
+### 🧱 **Effet attendu**
+
+- Uniformité complète des TDB.  
+- Navigation intuitive et sans rupture.  
+- CDC et maquettes alignées définitivement.
+
+---
+
+> ✳️ *Fin du ticket — à exécuter dès validation de Bernard (11-10-2025).*

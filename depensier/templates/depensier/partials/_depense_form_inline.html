@@ -1,0 +1,185 @@
+<!-- ====================================================
+   Projet      : LancriGroup
+   Module      : Dépensier
+   Fichier     : templates/depensier/partials/_depense_form_inline.html
+   Auteur      : Guy (MAJ Nathalie)
+   Ticket      : 3.4.5 — tests (Flux “Ajout Dépense” + portes sous_slug/devis_code)
+   Version     : v1.14
+   Créé le     : 24-10-2025 (Europe/Madrid)
+   Dernière modif : 31-10-2025 🕓 11H22 (Europe/Madrid)
+   Description : Formulaire inline (HTMX) — insertion ligne; champs compacts; cohérence OCR (montant aligné);
+                 + portes: sous_slug (chantier) & devis_code (réf devis)
+   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\partials\_depense_form_inline.html
+==================================================== -->
+
+<style>
+  /* Contrôles compacts pour s’aligner avec la liste (≈22–24px de ligne) */
+  .lg-form label { font-size:12px; }
+  .lg-form input[type="text"],
+  .lg-form input[type="number"],
+  .lg-form input[type="date"],
+  .lg-form select {
+    height: 28px;
+    padding: 3px 6px;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .lg-form textarea { min-height: 52px; font-size:12px; line-height:1.2; }
+  .lg-form .err { color:#b00020; font-size:12px; margin-top:4px; }
+
+  /* Montant visuel cohérent avec la liste (aligné à droite) */
+  .lg-form input[name="montant_total"] { text-align:right; }
+</style>
+
+<form
+  id="form-inline-depense"
+  class="lg-form card"
+  action="{% url 'depensier:inline_depense_create' societe_slug=SOCIETE_SLUG %}"
+  method="post"
+  hx-post="{% url 'depensier:inline_depense_create' societe_slug=SOCIETE_SLUG %}"
+  hx-trigger="submit"
+  hx-swap="none"
+  hx-on::after-request="
+    if (event.detail.xhr && event.detail.xhr.response) {
+      try {
+        const data = JSON.parse(event.detail.xhr.response);
+        if (data.ok && data.row_html) {
+          const tbody = document.querySelector('#depensier-table tbody');
+          if (tbody) tbody.insertAdjacentHTML('beforeend', data.row_html);
+          this.reset();
+          const f = this.querySelector('#magasin-filter');
+          if (f) f.value = '';
+          const addBox = this.querySelector('#magasin-add-box');
+          if (addBox) addBox.style.display = 'none';
+          const sel = this.querySelector('#{{ form.magasin.id_for_label }}');
+          if (sel) [...sel.options].forEach(o => o.hidden = false);
+        } else if (data.form_html) {
+          const wrap = document.getElementById('inline-depense-form-wrapper');
+          if (wrap) wrap.innerHTML = data.form_html;
+        } else if (data.msg) {
+          alert(data.msg);
+        }
+      } catch(e){}
+    }"
+>
+  {% csrf_token %}
+
+  <!-- Ligne 1 : Date, Montant, Catégorie, Magasin -->
+  <div style="display:grid; grid-template-columns:130px 130px 1fr 1fr; gap:.5rem; align-items:end; margin-bottom:.5rem;">
+    <div>
+      <label for="{{ form.date.id_for_label }}"><strong>Date</strong></label><br>
+      {{ form.date }}
+      {% if form.date.errors %}<div class="err">{{ form.date.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.montant_total.id_for_label }}"><strong>Montant</strong></label><br>
+      {{ form.montant_total }}
+      {% if form.montant_total.errors %}<div class="err">{{ form.montant_total.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.categorie.id_for_label }}"><strong>Catégorie</strong></label><br>
+      {{ form.categorie }}
+      {% if form.categorie.errors %}<div class="err">{{ form.categorie.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.magasin.id_for_label }}"><strong>Magasin</strong></label><br>
+      <input id="magasin-filter" type="text" placeholder="Filtrer le magasin… (ex: An…)" style="width:100%; margin:0 0 .35rem 0;">
+      {{ form.magasin }}
+      {% if form.magasin.errors %}<div class="err">{{ form.magasin.errors|join:", " }}</div>{% endif %}
+      <div id="magasin-add-box" style="display:none; margin-top:.35rem;">
+        <a href="#"
+           onclick="if (window.DepensierUI) { DepensierUI.onAjouterMagasin(new Event('click')); } return false;"
+           style="font-weight:700; color:#b00020; text-decoration:underline;">
+          ➕ Ajouter un magasin
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ligne 2 : Portes — sous_slug (chantier) & devis_code -->
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem; align-items:end; margin-bottom:.5rem;">
+    <div>
+      <label for="{{ form.sous_slug.id_for_label }}"><strong>Chantier</strong> <span style="opacity:.7">(sous-slug)</span></label><br>
+      {{ form.sous_slug }}
+      {% if form.sous_slug.errors %}<div class="err">{{ form.sous_slug.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.devis_code.id_for_label }}"><strong>Réf. devis</strong></label><br>
+      {{ form.devis_code }}
+      {% if form.devis_code.errors %}<div class="err">{{ form.devis_code.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.commentaire.id_for_label }}"><strong>Commentaire</strong></label><br>
+      {{ form.commentaire }}
+      {% if form.commentaire.errors %}<div class="err">{{ form.commentaire.errors|join:", " }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div style="text-align:right;">
+    <button type="submit" style="background:#007bff; color:#fff; border:none;
+                                 border-radius:5px; padding:.45rem .9rem; cursor:pointer; font-weight:700;">
+      💾 Ajouter
+    </button>
+  </div>
+
+  <script>
+    (function(){
+      const filterInput = document.getElementById('magasin-filter');
+      const selectEl   = document.getElementById('{{ form.magasin.id_for_label }}');
+      const addBox     = document.getElementById('magasin-add-box');
+
+      /* Alignement et saisie numérique du montant (cohérence OCR) */
+      const montantEl = document.getElementById('{{ form.montant_total.id_for_label }}') || document.querySelector('input[name="montant_total"]');
+      if (montantEl) {
+        try {
+          montantEl.setAttribute('inputmode', 'decimal');
+          montantEl.setAttribute('step', '0.01');
+          montantEl.setAttribute('min', '0');
+          /* Remplace virgule par point au vol */
+          montantEl.addEventListener('input', function(){
+            const v = this.value.replace(',', '.');
+            if (v !== this.value) this.value = v;
+          });
+        } catch(e){}
+      }
+
+      if(!filterInput || !selectEl || !addBox) return;
+
+      function norm(s){ return (s||'').toString().trim().toLowerCase(); }
+
+      function applyFilter(){
+        const term = norm(filterInput.value);
+        let visible = 0;
+        [...selectEl.options].forEach(opt=>{
+          const match = !term || norm(opt.text).includes(term);
+          opt.hidden = !match;
+          if(match) visible++;
+        });
+        addBox.style.display = (visible === 0) ? 'block' : 'none';
+      }
+
+      filterInput.addEventListener('keydown', function(ev){
+        if(ev.key === 'Enter'){
+          ev.preventDefault();
+          const visibles = [...selectEl.options].filter(o=>!o.hidden);
+          if (visibles.length === 1){
+            selectEl.value = visibles[0].value;
+          } else if (visibles.length === 0){
+            if (window.DepensierUI) DepensierUI.onAjouterMagasin(new Event('click'));
+          }
+        }
+      });
+
+      filterInput.addEventListener('input', applyFilter);
+      selectEl.addEventListener('focus', function(){
+        if(filterInput.value === '') applyFilter();
+      });
+      applyFilter();
+    })();
+  </script>
+</form>

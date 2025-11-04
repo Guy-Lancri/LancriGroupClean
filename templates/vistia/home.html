@@ -1,0 +1,77 @@
+{% comment %}
+====================================================
+Projet : LancriGroup
+Module : Vistia
+Fichier : home.html
+Auteur : Guy
+Ticket : 3.4.5 — Correction `NoReverseMatch` (societe namespace)
+Version : v2.4
+Créé le : 25-09-2025 08H30 (Europe/Paris)
+Dernière modif : 21-10-2025 18H40 (Europe/Madrid)
+Description : TDB Vistia — namespace “societes”
+Chemin : C:\Users\Guy\LancriGroup\templates\vistia\home.html
+[note] Les anciens exemples 'vistia:' ont été retirés des commentaires.
+====================================================
+{% endcomment %}
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Tableau de Bord Vistia</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("{% static 'dashboard/background/vistia/fond.png' %}") no-repeat center/cover fixed;
+      color: #1a1a1a;
+    }
+    .brand { text-align: center; margin: 20px 0; font-size: 32px; font-weight: bold; color: #D4AF37; }
+    .tiles { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 40px; }
+    .tile-rect {
+      position: relative; width: 130px; height: 65px; overflow: hidden; border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25); background: #eee; display: block;
+    }
+    .tile-rect img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .escalator { position: fixed; bottom: 20px; left: 20px; width: 60px; height: 60px; z-index: 9999; }
+    .escalator img { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="brand">Vistia</div>
+
+  <div class="tiles">
+    <!-- 1 : Modules V1..Vn -->
+    <a class="tile-rect" href="{% url 'societes:modules' societe_slug=societe.slug %}">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_v1.png' %}" alt="Modules V1..Vn">
+    </a>
+
+    <!-- 2 : Saisie personnes -->
+    <a class="tile-rect" href="{% url 'societes:saisie_personnes' societe_slug=societe.slug %}">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_client.png' %}" alt="Saisie personnes">
+    </a>
+
+    <!-- 3 : Contrats / Documents -->
+    <a class="tile-rect" href="{% url 'documents' societe_slug=societe.slug %}">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_doc.png' %}" alt="Contrats & Documents">
+    </a>
+
+    <!-- 4 : Publicité / Annonces -->
+    <a class="tile-rect" href="{% url 'societes:annonces' societe_slug=societe.slug %}">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_pub.png' %}" alt="Publicité & Annonces">
+    </a>
+
+    <!-- 5 : Compta -->
+    <a class="tile-rect" href="{% url 'societes:compta:home' societe_slug=societe.slug %}">
+      <img src="{% static 'dashboard/icons/vistia_icones/icone_compta.png' %}" alt="Compta">
+    </a>
+  </div>
+
+  <a href="http://127.0.0.1:8000/" class="escalator" aria-label="Retour Holding">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Retour Holding">
+  </a>
+
+</body>
+</html>

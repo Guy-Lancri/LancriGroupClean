@@ -1,0 +1,17 @@
+[
+  {
+    "model": "societes.societe",
+    "pk": 1,
+    "fields": {
+      "slug": "vistia",
+      "nom": "Vistia",
+      "theme_json": {
+        "background": "vistia/background/fond_vistia_1.png",
+        "primary": "#5B2C83",
+        "accent": "#D4AF37"
+      },
+      "logo_path": "vistia/icons/vistia.png",
+      "actif": true
+    }
+  }
+]

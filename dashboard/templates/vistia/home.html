@@ -1,0 +1,28 @@
+
+
+<!-- ========= TDB Société — Vistia (home) =========
+     Fichier : dashboard/templates/vistia/home.html
+     Date    : 22-09-2025 06h00
+     Rôle    : Page d’accueil du TDB Vistia
+=============================================== -->
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>TDB Vistia</title>
+  </head>
+  <body>
+    <h1>TDB Vistia</h1>
+
+    <p>Slug actif : {{ societe.slug }}</p>
+    <p>Logo path : {{ societe.logo_path }}</p>
+    <p>Fond : {{ THEME.background }}</p>
+
+    <a class="tile-rect" href="/s/{{ societe.slug }}/documents/">
+<a class="tile-rect" href="/s/{{ societe.slug }}/annonces/">
+<a class="tile-rect" href="/s/{{ societe.slug }}/lunettes/">
+
+  </body>
+</html>
+

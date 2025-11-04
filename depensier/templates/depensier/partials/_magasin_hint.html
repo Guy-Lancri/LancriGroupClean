@@ -1,0 +1,51 @@
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : _magasin_hint.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.4.5 / VA-01 hint_magasin (lecture seule)
+#   Version     : v1.3
+#   Créé le     : 25-10-2025 🕓 09h00 (Europe/Madrid)
+#   Dernière modif : 31-10-2025 🕓 11h32 (Europe/Madrid)
+#   Description : Fragment HTMX — infos magasin (lecture seule) ; compact + montants corrects
+#                 + affichage chantier (sous_slug) et réf. devis si disponibles
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\partials\_magasin_hint.html
+# ==================================================== #}
+
+{% if last_dep or biggest %}
+<div class="magasin-hint"
+     style="margin-top:6px; padding:4px 8px; border:1px dashed #DAA520; border-radius:8px;
+            background:#FFFBEA; font-size:12px; line-height:1.25; color:#222;">
+  {% if last_dep %}
+    <div style="display:flex; gap:.4rem; align-items:baseline; flex-wrap:wrap;">
+      <span>🧾 <strong>Ce magasin existe déjà</strong> — dernière dépense le
+        <b>{{ last_dep.date|date:"d/m/Y" }}</b> ·
+        <b>{{ last_dep.montant_total|floatformat:2 }} €</b>
+        {% if last_dep.categorie %} · <span>{{ last_dep.categorie.nom }}</span>{% endif %}
+      </span>
+      {% if last_dep.sous_slug or last_dep.devis_code %}
+        <span style="opacity:.85;">
+          {% if last_dep.sous_slug %} · 🏷️ <span title="Chantier (sous-slug)">{{ last_dep.sous_slug }}</span>{% endif %}
+          {% if last_dep.devis_code %} · 🧾 <span title="Réf. devis">{{ last_dep.devis_code }}</span>{% endif %}
+        </span>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if biggest %}
+    <div style="margin-top:2px;">
+      💰 <strong>Plus gros achat :</strong>
+      {{ biggest.montant_total|floatformat:2 }} €
+      {% if biggest.categorie %} ({{ biggest.categorie.nom }}){% endif %}
+      {% if biggest.sous_slug or biggest.devis_code %}
+        <span style="opacity:.85;">
+          {% if biggest.sous_slug %} · 🏷️ {{ biggest.sous_slug }}{% endif %}
+          {% if biggest.devis_code %} · 🧾 {{ biggest.devis_code }}{% endif %}
+        </span>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="magasin-hint" style="display:none;"></div>
+{% endif %}

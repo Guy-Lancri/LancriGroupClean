@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : home.html
+#   Auteur      : Guy (MAJ Nathalie) 
+#   Ticket      : 3.4.5 / TDB Dépensier — tuiles explicatives (différé ajout dépense/magasin)
+#   Version     : v1.25
+#   Dernière modif : 27-10-2025 🕓 05h04 (Europe/Madrid)
+#   Description : Tuiles « Ajouter une dépense / magasin » neutralisées en mode explicatif.
+#                 Aucune action de saisie. HTMX désactivé sur le champ Magasin.
+#   MARQUEUR TEST : TUILES_EXPLICATIVES_OK
+#   Chemin d'accès: C:\Users\Guy\LancriGroup\depensier\templates\depensier\home.html
+# ==================================================== #}
+
+{% block content %}
+
+<style>
+  :root{
+    --page-bg:#EAF0FF; --side-bg:#D6E3FF; --tile-bg:#EAF0FF; --ink:#111;
+    --gold:#DAA520; --danger:#C62828; --line:#a7baf5; --ico-size:60px; --pad:16px;
+  }
+
+  /* ===== DEPENSIER — MODE ULTRA-COMPACT ===== */
+  table.depensier-table{ border-collapse:collapse!important; border-spacing:0!important; table-layout:fixed; width:100%;
+    background:var(--tile-bg); border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    font-size:12px!important; line-height:1!important; box-shadow:0 6px 16px rgba(0,0,0,.12);} 
+  table.depensier-table th, table.depensier-table td{
+    margin:0!important; padding:0 4px!important; height:30px!important; min-height:20px!important; max-height:20px!important;
+    white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important; vertical-align:middle!important;
+    border-right:1px solid var(--line);} 
+  table.depensier-table th:last-child, table.depensier-table td:last-child{ border-right:none; }
+  table.depensier-table tbody tr{ height:20px!important; }
+  table.depensier-table thead th{ position:sticky; top:0; z-index:2; background:rgba(0,0,0,.05); font-weight:600; text-align:left; }
+  table.depensier-table tbody tr:nth-child(odd){ background:rgba(0,0,0,0.00); }
+  table.depensier-table tbody tr:nth-child(even){ background:rgba(0,0,0,0.03); }
+  table.depensier-table tbody td{ border-bottom:1px dotted var(--line); }
+  .depensier-table img,.depensier-table svg,.depensier-table input,.depensier-table button{
+    height:14px!important; max-height:14px!important; padding:0!important; margin:0!important; line-height:1!important; vertical-align:middle!important;}
+
+  /* ===== Layout ===== */
+  body{ background:var(--page-bg); }
+  .page-wrap{ display:grid; grid-template-columns:320px 1fr; gap:24px; padding:64px 24px 48px; min-height:100vh; }
+  .sidebar{ position:sticky; top:64px; align-self:start; background:var(--side-bg); border-radius:16px; padding:16px 14px; min-height:calc(100vh - 80px); display:flex; flex-direction:column; }
+  .tiles-col{ position:relative; display:flex; flex-direction:column; gap:12px; padding:8px 10px; margin-top:15vh; }
+  .tile-btn{ display:flex; align-items:center; gap:10px; background:var(--tile-bg); color:var(--ink); text-decoration:none; padding:12px 14px; border-radius:12px; border:1px solid var(--line); }
+  .tile-emoji{ width:22px; text-align:center; font-size:18px; }
+  .tile-btn.alert{ border:1px solid var(--danger); color:var(--danger); font-weight:800; }
+  .tile-btn.hidden{ display:none; }
+  .content{ position:relative; background:var(--page-bg); border-radius:16px; padding:8px 0 0; min-height:calc(100vh - 160px); }
+  .list-title{ margin:0 0 12px; text-align:center; color:var(--gold); font-size:32px; font-weight:900; letter-spacing:.3px; line-height:1.4; }
+  .liste-wrap{ position:relative; overflow-y:visible; height:auto; padding-bottom:16px; }
+  .table-wrap{ overflow-x:auto; border-radius:12px; }
+  .ico-escalator{ position:absolute; left:32px; bottom:50px; width:var(--ico-size); height:var(--ico-size); display:block; z-index:5; }
+  .ico-escalier{ position:fixed; right:32px; bottom:31px; width:var(--ico-size); height:var(--ico-size); display:block; z-index:1000; }
+  .ico-escalier img,.ico-escalator img{ width:100%; height:auto; display:block; }
+
+  /* ===== Scroll bar hidden ===== */
+  html, body { height:100%; overflow-y:auto; scrollbar-width:none; } body::-webkit-scrollbar{ display:none; }
+
+  /* ===== Encadré explicatif (mode différé) ===== */
+  .info-panel{ display:none; margin:8px 0 16px; background:#fff; border:1px dashed var(--gold); border-radius:12px; padding:12px; }
+  .info-panel h3{ margin:0 0 6px; font-size:14px; }
+  .info-panel p{ margin:4px 0; font-size:12px; }
+
+  /* ===== Formulaire AJOUT DÉPENSE (neutralisé visuellement) ===== */
+  .ajout-depense-wrap{ margin:12px 0 18px; background:var(--tile-bg); border:1px solid var(--line); border-radius:12px; padding:10px; display:none; }
+  .ajout-depense-grid{ display:grid; grid-template-columns:100px 120px minmax(160px,1fr) minmax(200px,1.2fr) 80px; gap:8px; align-items:center; }
+  .ajout-depense-head{ font-size:12px; font-weight:700; color:#333; opacity:.9; display:contents; }
+  .ajout-depense-fields{ display:contents; }
+  .ajout-depense-wrap input, .ajout-depense-wrap select, .ajout-depense-wrap button{ height:32px; padding:0 8px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:12px; }
+  .btn-save{ display:inline-flex; align-items:center; justify-content:center; font-weight:800; cursor:pointer; }
+
+  @media (max-width:600px){
+    .ajout-depense-grid{ grid-template-columns:1fr 1fr; }
+    .btn-save{ position:sticky; bottom:0; width:100%; height:44px; z-index:10; }
+  }
+
+  /* ===== Mini-tuile / Mini-form Magasin ===== */
+  .mini-nouveau-magasin{ margin-top:6px; padding:6px 8px; border:1px dashed var(--danger); color:var(--danger);
+    border-radius:8px; background:var(--tile-bg); display:none; font-size:12px; font-weight:700; cursor:pointer; width:max-content; }
+  .mini-magasin-form{ margin-top:8px; display:none; gap:8px; align-items:center; }
+  .mini-magasin-form input{ height:30px; border:1px solid var(--line); border-radius:8px; padding:0 8px; font-size:12px; }
+  .mini-magasin-actions{ display:flex; gap:8px; }
+  .btn{ height:30px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; font-size:12px; }
+  .btn.primary{ border-color:var(--gold); font-weight:800; }
+  .ok-badge{ display:none; margin-left:6px; font-weight:800; color:#2e7d32; }
+
+  /* ===== VA-02 — Feedback visuel ===== */
+  .row-flash{ animation: rowFlash 0.6s ease; }
+  @keyframes rowFlash{ 0%{ background:#fff3cd; } 100%{ background:transparent; } }
+  .ok-pastille{ display:inline-block; margin-left:6px; font-size:12px; font-weight:800; background:#e8f5e9; border:1px solid #81c784; border-radius:10px; padding:0 6px; line-height:18px; animation: fadeOut 2s forwards; }
+  @keyframes fadeOut{ 0%{opacity:1;} 100%{opacity:0;} }
+</style>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="tiles-col">
+      <a id="tile-recherche" class="tile-btn" href="#"><span class="tile-emoji">🔎</span><span>Recherche</span></a>
+
+      {# ===== TUILes EN MODE EXPLICATIF ===== #}
+      <a id="tile-ajout-depense" class="tile-btn" href="javascript:void(0)"><span class="tile-emoji">➕</span><span>Ajouter une dépense</span></a>
+      <a id="tile-ajout-depense-alert" class="tile-btn alert hidden" href="javascript:void(0)"><span class="tile-emoji">🔴</span><span>AJOUT DÉPENSE</span></a>
+      <a id="tile-ajout-magasin" class="tile-btn" href="javascript:void(0)"><span class="tile-emoji">🏬</span><span>Ajouter un magasin</span></a>
+
+      <a id="tile-gantt" class="tile-btn" href="#"><span class="tile-emoji">📅</span><span>Planning de Gantt</span></a>
+      <a id="tile-graphique" class="tile-btn" href="#"><span class="tile-emoji">📈</span><span>Graphique</span></a>
+      <!-- ===== NOUVELLE TUILE OCR / DÉPÔT ===== -->
+      <a id="tile-ocr" class="tile-btn" href="/s/{{ SOCIETE_SLUG }}/depensier/ocr/upload/">
+        <span class="tile-emoji">📄</span><span>OCR / dépôt justificatif</span>
+      </a>
+    </div>
+    <a class="ico-escalator" href="/s/{{ SOCIETE_SLUG }}/" title="Escalator (retour société)">
+      <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+    </a>
+  </aside>
+
+  <main class="content">
+    <a class="ico-escalier" href="/s/{{ SOCIETE_SLUG }}/depensier/liste/" title="Escalier (interne)">
+      <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+    </a>
+
+    <h2 class="list-title">LISTE DES DÉPENSES — {{ SOCIETE_SLUG|default:"SOCIÉTÉ"|upper }}</h2>
+
+    <!-- Encadré explicatif injecté en JS -->
+    <div id="info-panel" class="info-panel" aria-live="polite"></div>
+
+    <!-- ===== Bloc AJOUT DÉPENSE (neutralisé : reste masqué) ===== -->
+    <section id="ajout-depense-wrap" class="ajout-depense-wrap" aria-hidden="true" hidden>
+      <div class="ajout-depense-grid ajout-depense-head">
+        <div>Date</div><div style="text-align:right;">Montant</div><div>Catégorie</div><div>Magasin</div><div style="text-align:center;">💾</div>
+      </div>
+
+      <div class="ajout-depense-grid ajout-depense-fields">
+        <input id="dep-date" type="date" disabled />
+        <input id="dep-montant" type="number" step="0.01" min="0" inputmode="decimal" style="text-align:right;" disabled />
+        <select id="dep-categorie" disabled>
+          <option value="" selected>Choisir…</option>
+          {% if categories %}{% for c in categories %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}{% else %}<option disabled>(Catégories non chargées)</option>{% endif %}
+        </select>
+
+        <!-- ===== Champ Magasin (HTMX désactivé en différé) ===== -->
+        <div>
+          <input id="dep-magasin"
+                 list="magasin-options"
+                 placeholder="Choisir…"
+                 autocomplete="off"
+                 disabled />
+
+          <datalist id="magasin-options">
+            {% if magasins %}{% for m in magasins %}<option value="{{ m.nom }}"></option>{% endfor %}{% endif %}
+          </datalist>
+
+          <!-- Bloc de retour HTMX (désactivé) -->
+          <div id="magasin-hint" class="magasin-hint" style="font-size:12px; margin-top:6px;"></div>
+
+          <!-- Mini-tuile + mini-form (masqués) -->
+          <div id="mini-nouveau-magasin" class="mini-nouveau-magasin" style="display:none;"></div>
+          <div id="mini-magasin-form" class="mini-magasin-form" style="display:none;">
+            <input type="text" id="mf-nom" placeholder="Nom*" disabled />
+            <input type="text" id="mf-ville" placeholder="Ville (opt.)" disabled />
+            <input type="text" id="mf-pays" placeholder="Pays (opt.)" disabled />
+            <div class="mini-magasin-actions">
+              <button id="mf-save" class="btn primary" type="button" disabled>💾 Ajouter</button>
+              <button id="mf-cancel" class="btn" type="button" disabled>✖</button>
+              <span id="mf-ok" class="ok-badge">✓ ajouté</span>
+            </div>
+          </div>
+        </div>
+        <!-- ===== Fin champ Magasin ===== -->
+
+        <button id="btn-save-depense" class="btn-save" type="button" title="Enregistrer la dépense" disabled>💾</button>
+      </div>
+    </section>
+    <!-- ===== Fin bloc AJOUT DÉPENSE ===== -->
+
+    <div class="liste-wrap" id="liste-wrap">
+      <div class="table-wrap">
+        <table class="depensier-table" id="depensier-table">
+          <thead>
+            <tr>
+              <th style="width:100px;">Date</th>
+              <th style="width:100px; text-align:right;">Montant</th>
+              <th style="width:20%;">Catégorie</th>
+              <th style="width:25%;">Magasin</th>
+              <th style="width:150px; text-align:center;">N° interne</th>
+            </tr>
+          </thead>
+          <tbody id="depense-tbody">
+            {% for d in depenses %}
+              {% include "depensier/partials/_depense_row.html" with d=d %}
+            {% empty %}
+              <tr><td colspan="5">Aucune dépense.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================
+   MODE DIFFÉRÉ — Tuiles explicatives
+   ========================= */
+(function(){
+  const EXPLAIN_MODE = true; // neutralise toute saisie
+
+  const tileAjout = document.getElementById('tile-ajout-depense');
+  const tileMagasin = document.getElementById('tile-ajout-magasin');
+  const info = document.getElementById('info-panel');
+
+  function showInfo(type){
+    if (!info) return;
+    info.style.display = 'block';
+    if (type === 'depense'){
+      info.innerHTML = `
+        <h3>➕ Ajouter une dépense — mode expliqué</h3>
+        <p>1) Prenez une <strong>photo nette</strong> de la facture ou du ticket.</p>
+        <p>2) Envoyez-la par <strong>WhatsApp</strong> ou par <strong>e‑mail</strong> à l'adresse dédiée (carte SIM virtuelle).</p>
+        <p>3) Un <strong>brouillon de dépense</strong> sera créé automatiquement pour validation.</p>
+      `;
+    } else if (type === 'magasin'){
+      info.innerHTML = `
+        <h3>🏬 Ajouter un magasin — mode expliqué</h3>
+        <p>Le magasin est <strong>créé automatiquement</strong> lors de la réception du premier justificatif.</p>
+        <p>Vous pourrez ensuite <strong>compléter ses coordonnées</strong> dans la section Magasins.</p>
+      `;
+    }
+    info.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  if (tileAjout){ tileAjout.addEventListener('click', function(e){ e.preventDefault(); showInfo('depense'); }); }
+  if (tileMagasin){ tileMagasin.addEventListener('click', function(e){ e.preventDefault(); showInfo('magasin'); }); }
+
+  if (EXPLAIN_MODE){
+    // On stoppe ici : aucune autre logique de saisie n'est activée
+    return;
+  }
+
+  /* ===== Logique originale (non exécutée en mode EXPLAIN_MODE) ===== */
+})();
+</script>
+
+{% endblock %}

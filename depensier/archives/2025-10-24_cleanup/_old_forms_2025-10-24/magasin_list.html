@@ -1,0 +1,163 @@
+{#
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : magasin_list.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.6 / Liste Magasins (UI)
+#   Version     : v1.5
+#   Créé le     : 03-10-2025 (Europe/Paris)
+#   Dernière modif : 14-10-2025 🕓 04h20 (UTC) / 06h20 (Europe/Paris)
+#   Description : Liste des magasins — Fond vert clair (option fond d'écran via base),
+#                 titre centré, suppression des tuiles/CTA Ajouter & Retour sur la page,
+#                 icônes Escalator (bas-gauche) / Escalier (bas-droite).
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\magasin_list.html
+# ====================================================
+#}
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Liste des magasins{% endblock %}
+
+{% block content %}
+<style>
+  /* Fond de page vert clair (le fond d'écran éventuel géré par base.html reste prioritaire) */
+  body {
+    background-color: #e9f7ec; /* vert clair doux */
+  }
+
+  .page-wrap-list {
+    display: grid;
+    place-items: start center;
+    padding: 24px 16px 80px;
+  }
+  .title-centered {
+    color: #ffffff;
+    text-shadow: 0 0 6px rgba(0,0,0,.8);
+    margin: 16px 0 14px;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .card-table {
+    width: min(960px, 92vw);
+    background: rgba(255,255,255,.92);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  .card-table table { width: 100%; border-collapse: collapse; }
+  .card-table thead th {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e5e5;
+    background: rgba(0,0,0,.03);
+    text-align: left;
+    font-weight: 700;
+  }
+  .card-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  /* Tuiles verticales 140x60 à ~1/3 du bas (fixées) — (pas de tuile Ajouter/Retour ici) */
+  .tiles-vert {
+    position: fixed;
+    left: 16px;
+    bottom: 33%;
+    display: grid;
+    gap: 12px;
+    z-index: 2147482000;
+  }
+  .tile-vert {
+    width: 140px;
+    height: 60px;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+    display: block;
+    background: #111;
+  }
+  .tile-vert > img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display: block;
+  }
+
+  /* Icônes structurelles (Escalator / Escalier) */
+  .corner {
+    position: fixed; bottom: 16px; width: 56px; height: 56px; border-radius: 50%;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2); background:#ffffffcc; display:grid; place-items:center;
+    backdrop-filter: blur(2px); z-index: 2147483000;
+  }
+  .corner img { width: 30px; height: 30px; display:block; }
+  .corner.left { left: 16px; }   /* Escalator → Holding */
+  .corner.right { right: 16px; } /* Escalier  → Société */
+  @media (max-width: 520px){
+    .corner{ width:48px; height:48px }
+    .corner img{ width:26px; height:26px }
+    .tiles-vert{ bottom: 28% }
+  }
+</style>
+
+<h1 class="title-centered">Liste des magasins</h1>
+
+<div class="page-wrap-list">
+  <div class="card-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>SIRET</th>
+          <th>CIF</th>
+          <th>Adresse</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for magasin in magasins %}
+          <tr>
+            <td>{{ magasin.nom }}</td>
+            <td>{{ magasin.type }}</td>
+            <td>{{ magasin.siret }}</td>
+            <td>{{ magasin.cif }}</td>
+            <td>{{ magasin.adresse }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" style="padding:14px; text-align:center; color:#666;">
+              Aucun magasin trouvé.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# Suppression du bloc "actions" (bouton Ajouter) conformément au point 3 #}
+</div>
+{% endblock %}
+
+{% block ui_fixed %}
+  <!-- Tuiles verticales 140x60 (exemples d’accès rapides ; aucune tuile Ajouter/Retour ici) -->
+  <div class="tiles-vert">
+    <a class="tile-vert" href="{% url 'depensier:depense_list' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_depensier/tuile_depensier/tuile_depensier.png' %}" alt="Dépensier">
+    </a>
+    <a class="tile-vert" href="{% url 'dashboard:module_placeholder' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_compta/tuile_compta.png' %}" alt="Compta">
+    </a>
+  </div>
+
+  <!-- Escalator (Holding / Dashboard principal) -->
+  <a class="corner left" href="{% url 'dashboard:home' %}" title="Retour Holding">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+  </a>
+
+  <!-- Escalier (Retour Société active) -->
+  <a class="corner right" href="/s/{{ SOCIETE_SLUG }}/" title="Retour Société">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+  </a>
+{% endblock %}

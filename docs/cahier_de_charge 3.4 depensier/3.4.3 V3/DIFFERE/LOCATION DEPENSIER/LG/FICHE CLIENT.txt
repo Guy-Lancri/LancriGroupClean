@@ -1,0 +1,2 @@
+choix des langues du locataire
+Choix de la langue location pour la traduction

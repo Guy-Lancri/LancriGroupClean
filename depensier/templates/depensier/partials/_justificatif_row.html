@@ -1,0 +1,52 @@
+{% load static %}
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : _justificatif_row.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.4.5 — tests
+#   Version     : v1.5
+#   Créé le     : 19-10-2025
+#   Dernière modif : 28-10-2025 🕓 16h50 (Europe/Madrid)
+#   Description : Ligne justificatif — langue + original + note + origine OCR harmonisée
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\partials\_justificatif_row.html
+# ==================================================== #}
+
+<tr id="justif-{{ j.id }}">
+  <td style="padding:3px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+    {{ j.created_at|date:"d/m/Y H:i" }}
+  </td>
+
+  <td style="padding:3px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+    {% if j.fichier and j.fichier.url %}
+      <a href="{{ j.fichier.url }}" target="_blank" rel="noopener">
+        {{ j.fichier.name|cut:"depensier/justificatifs/" }}
+      </a>
+    {% else %}
+      <em>—</em>
+    {% endif %}
+  </td>
+
+  <td style="padding:3px 8px;">
+    {{ j.get_langue_display|default:"—" }}
+  </td>
+
+  <td style="padding:3px 8px; text-align:center;">
+    {% if j.est_original %}
+      ✅ <small style="color:#555;">Original</small>
+    {% else %}
+      <span style="color:#aaa;">⎯</span>
+    {% endif %}
+  </td>
+
+  <td style="padding:3px 8px;">
+    {% if j.note %}
+      <strong>Note :</strong> {{ j.note }}
+    {% else %}
+      <span style="color:#888;">—</span>
+    {% endif %}
+  </td>
+
+  <td style="padding:3px 8px; text-align:center;">
+    {% if j.source == "ocr" %}
+      <img src="{% static 'dashboard/icons/ocr.png' %}" alt="OCR" title="Créé via OCR" wid

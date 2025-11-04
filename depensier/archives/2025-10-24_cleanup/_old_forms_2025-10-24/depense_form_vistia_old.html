@@ -1,0 +1,64 @@
+<!--
+========= ** FORMULAIRE DEPENSE (DEPENSIER) ** =========
+   Projet      : LancriGroup
+   Module      : Depensier
+   Fichier     : depense_form_vistia.html
+   Auteur      : Guy
+   Ticket      : 3.4.6 / UI ajout dépense (forçage template unique)
+   Version     : v1.0
+   Créé le     : 13-10-2025
+   Dernière modif : 13-10-2025 07h28 (Europe/Paris)
+   Description : Formulaire stylisé pour création d’une dépense
+                 (fond bleu ciel, titre centré, Escalator/Escalier)
+   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_form_vistia.html
+====================================================
+-->
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Dépensier — Ajouter une dépense</title>
+  <style>
+    :root{--bg:#cfe9ff;--card:#fff;--txt:#111;--muted:#666;--sh:0 4px 12px rgba(0,0,0,.15);--r:12px}
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px;font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;position:relative}
+    .card{max-width:720px;margin:0 auto;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px 24px}
+    .page-title{text-align:center;margin:0 0 18px;font-size:22px;letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+    label{font-weight:bold} p{margin:10px 0}
+    .hint{margin:.3rem 0;color:var(--muted);text-align:center}
+    .actions{margin-top:16px;display:flex;gap:10px}
+    .btn{padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#f5f5f5;cursor:pointer}
+    .link{display:inline-block;padding:8px 14px;border-radius:8px;background:#eee;text-decoration:none;color:#111}
+    .errors{color:#b00020;font-size:13px}
+    .corner{position:fixed;bottom:16px;width:56px;height:56px;border-radius:50%;box-shadow:0 6px 16px rgba(0,0,0,.2);background:#ffffffcc;display:grid;place-items:center;backdrop-filter:blur(2px)}
+    .corner img{width:30px;height:30px;display:block}
+    .corner.left{left:16px} .corner.right{right:16px}
+    @media (max-width:480px){.corner{width:48px;height:48px}.corner img{width:26px;height:26px}}
+  </style>
+</head>
+<body>
+  <h1 class="page-title">AJOUTER UNE DÉPENSE VISTIA</h1>
+  <div class="card">
+    <p class="hint">Format date : <b>JJ-MM-AAAA</b> (ex. 30-09-2025)</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <p><label for="{{ form.date.id_for_label }}">Date :</label><br>{{ form.date }} <span class="errors">{{ form.date.errors }}</span></p>
+      <p><label for="{{ form.montant.id_for_label }}">Montant :</label><br>{{ form.montant }} <span class="errors">{{ form.montant.errors }}</span></p>
+      <p><label for="{{ form.category.id_for_label }}">Catégorie :</label><br>{{ form.category }} <span class="errors">{{ form.category.errors }}</span></p>
+      <p><label for="{{ form.commentaire.id_for_label }}">Commentaire :</label><br>{{ form.commentaire }} <span class="errors">{{ form.commentaire.errors }}</span></p>
+      <div class="actions">
+        <button type="submit" class="btn">Enregistrer</button>
+        <a href="{% url 'depensier:depense_list' SOCIETE_SLUG %}" class="link">Annuler</a>
+      </div>
+    </form>
+  </div>
+  <a class="corner left" href="{% url 'dashboard:home' %}" title="Retour Holding">
+    <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+  </a>
+  <a class="corner right" href="/s/{{ SOCIETE_SLUG }}/" title="Retour Société">
+    <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+  </a>
+</body>
+</html>

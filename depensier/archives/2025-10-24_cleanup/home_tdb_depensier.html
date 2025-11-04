@@ -1,0 +1,82 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block content %}
+{#
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : home.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.6 / TDB Vistia — Dépensier (escalier + escalator)
+#   Version     : v2.7 (hérite de dashboard/base.html)
+#   Créé le     : 28-09-2025
+#   Dernière modif : 09-10-2025 05h43 (Europe/Paris)
+#   Description : TDB Dépensier — tuiles Liste/Ajouter/Documents
+#                 + Escalier/ Escalator visibles (z-index élevé)
+#                 + Icônes pointent sur un visuel garanti (et_home.png)
+#                 Marqueur : DEPENSIER_HOME_OK
+# ====================================================
+#}
+
+<!-- MARQUEUR TEST : DEPENSIER_HOME_OK -->
+<div style="position:fixed;top:8px;right:8px;padding:6px 10px;background:#ff0;color:#000;z-index:2147480000;font-weight:bold;border-radius:6px;">
+  DEPENSIER HOME
+</div>
+
+<h1 style="color:white; text-shadow:0 0 6px black; margin:20px 0 10px;">
+  Tableau de bord — Dépensier
+</h1>
+
+<style>
+  .tiles{display:flex;flex-direction:column;gap:20px;align-items:flex-start;margin-top:10px;}
+  .tile-rect{position:relative;width:130px;height:65px;overflow:hidden;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:block;}
+  .tile-rect img{width:100%;height:100%;object-fit:cover;display:block;}
+  .tile-title{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 0 6px rgba(0,0,0,0.7);padding:0 6px;}
+
+  /* Escalier + Escalator : forcés au-dessus de tout */
+  .esc-btn{
+    position:fixed;
+    display:inline-block;
+    z-index:2147480000;   /* très haut pour passer au-dessus de tous les overlays */
+    pointer-events:auto;
+  }
+  .esc-home{bottom:24px;left:24px}
+  .esc-run {bottom:24px;right:24px}
+  .esc-btn img{
+    width:56px;height:56px;object-fit:contain;display:block;
+    filter:drop-shadow(0 0 5px black)
+  }
+  /* Cadre de secours pour bien voir la zone cliquable (à retirer plus tard) */
+  .esc-btn.test-box{background:rgba(0,0,0,.15);border-radius:12px;padding:6px}
+</style>
+
+<div class="tiles">
+  <!-- Tuile : Liste des dépenses -->
+  <a class="tile-rect" href="{% url 'depensier:depense_list' SOCIETE_SLUG %}">
+    <img src="{% static 'dashboard/icons/vistia_icones/icone_liste_depense.png' %}" alt="Liste des dépenses">
+    <span class="tile-title">Liste</span>
+  </a>
+
+  <!-- Tuile : Ajouter une dépense -->
+  <a class="tile-rect" href="{% url 'depensier:depense_create' SOCIETE_SLUG %}">
+    <img src="{% static 'dashboard/icons/vistia_icones/icone_ajout_depenses.png' %}" alt="Ajouter Dépense">
+    <span class="tile-title">Ajouter</span>
+  </a>
+
+  <!-- Tuile : Documents -->
+  <a class="tile-rect" href="{% url 'depensier:depensier_documents' SOCIETE_SLUG %}">
+    <img src="{% static 'dashboard/icons/vistia_icones/icone_doc.png' %}" alt="Documents Dépenses">
+    <span class="tile-title">Documents</span>
+  </a>
+</div>
+
+<!-- Escalier : retour au TDB Holding (icône garantie existante) -->
+<a class="esc-btn test-box esc-home" href="{% url 'dashboard:home' %}">
+  <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Retour tableau de bord">
+</a>
+
+<!-- Escalator : déclencheur (icône provisoire identique pour vérifier l'affichage) -->
+<a class="esc-btn test-box esc-run" href="{% url 'dashboard:escalator_trigger' %}">
+  <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+</a>
+{% endblock %}

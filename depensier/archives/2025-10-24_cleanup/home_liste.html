@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : home.html
+     Auteur      : Nathalie (pour Guy)
+     Ticket      : 3.4.5 — Liste Dépenses (version allégée)
+     Version     : v2.0
+     Créé le     : 23-10-2025  🕓 20h28 (Europe/Madrid)
+     Description : Page TDB Dépensier simplifiée :
+                   - Colonne gauche + tuiles
+                   - Liste des dépenses visible directement
+                   - Aucun bloc Documentation/Justificatif
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\home.html
+==================================================== -->
+
+{% block content %}
+
+<style>
+  :root {
+    --page-bg: #EAF0FF;
+    --side-bg: #D6E3FF;
+    --tile-bg: #EAF0FF;
+    --ink: #111;
+    --gold: #DAA520;
+    --line: #a7baf5;
+    --ico-size: 60px;
+    --tiles-offset: 20vh;
+  }
+
+  body { background: var(--page-bg); }
+
+  .page-wrap {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    padding: 64px 24px 48px;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 64px;
+    align-self: start;
+    background: var(--side-bg);
+    border-radius: 16px;
+    padding: 16px 14px;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tiles-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 10px;
+    margin-top: var(--tiles-offset);
+  }
+
+  .tile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--tile-bg);
+    color: var(--ink);
+    text-decoration: none;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .tile-emoji {
+    width: 22px;
+    text-align: center;
+    font-size: 18px;
+  }
+
+  .content { position: relative; }
+
+  .list-title {
+    margin: 0 0 16px;
+    text-align: center;
+    color: var(--gold);
+    font-size: 36px;
+    font-weight: 900;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  table.depensier-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--tile-bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table.depensier-table thead th {
+    background: rgba(0, 0, 0, .04);
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+  }
+
+  table.depensier-table td {
+    padding: 10px 12px;
+    white-space: nowrap;
+    border-bottom: 1px dotted var(--line);
+  }
+
+  table.depensier-table tbody tr:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  table.depensier-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .ico-escalator {
+    position: absolute;
+    left: 32px;
+    bottom: 50px;
+    width: var(--ico-size);
+    height: var(--ico-size);
+  }
+
+  .ico-escalier {
+    position: fixed;
+    right: 32px;
+    bottom: 31px;
+    width: var(--ico-size);
+    height: var(--ico-size);
+  }
+
+  .ico-escalier img,
+  .ico-escalator img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>
+
+<div class="page-wrap">
+  <!-- Colonne de gauche -->
+  <aside class="sidebar">
+    <div class="tiles-col">
+      <a class="tile-btn" href="#"><span class="tile-emoji">🔎</span><span>Recherche</span></a>
+      <a class="tile-btn" href="#"><span class="tile-emoji">➕</span><span>Ajouter une dépense</span></a>
+      <a class="tile-btn" href="#"><span class="tile-emoji">🏬</span><span>Ajouter un magasin</span></a>
+      <a class="tile-btn" href="#"><span class="tile-emoji">📅</span><span>Planning de Gantt</span></a>
+      <a class="tile-btn" href="#"><span class="tile-emoji">📈</span><span>Graphique</span></a>
+    </div>
+
+    <!-- Escalator (retour société) -->
+    <a class="ico-escalator" href="/s/{{ SOCIETE_SLUG }}/" title="Escalator (retour société)">
+      <img src="{% static 'dashboard/icons/et_home.png' %}" alt="Escalator">
+    </a>
+  </aside>
+
+  <!-- Zone principale -->
+  <main class="content">
+    <h2 class="list-title">LISTE DES DÉPENSES — {{ SOCIETE_SLUG|default:"SOCIÉTÉ"|upper }}</h2>
+
+    <!-- Table des dépenses uniquement -->
+    <div class="table-wrap">
+      <table class="depensier-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Catégorie</th>
+            <th>Magasin</th>
+            <th>N° interne</th>
+          </tr>
+        </thead>
+        <tbody id="depense-tbody">
+          {% for d in depenses %}
+            {% include "depensier/partials/_depense_row.html" with d=d %}
+          {% empty %}
+            <tr><td colspan="5">Aucune dépense enregistrée.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Escalier retour -->
+    <a class="ico-escalier" href="/s/{{ SOCIETE_SLUG }}/depensier/" title="Escalier (retour Dépensier)">
+      <img src="{% static 'dashboard/icons/retour.png' %}" alt="Escalier">
+    </a>
+  </main>
+</div>
+
+{% endblock %}

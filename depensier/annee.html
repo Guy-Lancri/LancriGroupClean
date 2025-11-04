@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dépensier
+#   Fichier     : annee.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.4.5 — Vue annuelle
+#   Version     : v1.0
+#   Créé le     : 02-11-2025 🕓 11h00 (Europe/Madrid)
+#   Description : Vue annuelle — Totaux mensuels (12 mois)
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\annee.html
+# ==================================================== #}
+
+{% block content %}
+
+<h2 style="text-align:center; color:#DAA520; margin-top:20px;">
+  VUE ANNUELLE — {{ SOCIETE_SLUG|upper }} — {{ annee }}
+</h2>
+
+<table style="margin:20px auto; border-collapse:collapse; width:60%; font-size:14px;">
+  <thead>
+    <tr style="background:#f3f6ff; border-bottom:2px solid #DAA520;">
+      <th style="padding:8px;">Mois</th>
+      <th style="padding:8px; text-align:right;">Total (€)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for total in totaux %}
+    <tr style="border-bottom:1px solid #ccc;">
+      <td style="padding:6px;">{{ forloop.counter|stringformat:"02" }}/{{ annee }}</td>
+      <td style="padding:6px; text-align:right;">{{ total|floatformat:2 }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr style="font-weight:bold; border-top:2px solid #DAA520;">
+      <td style="padding:8px;">Total annuel</td>
+      <td style="padding:8px; text-align:right;">
+        {{ totaux|sum|floatformat:2 }}
+      </td>
+    </tr>
+  </tfoot>
+</table>
+
+<div style="text-align:center; margin-top:30px;">
+  <a href="/{{ SOCIETE_SLUG }}/depensier/liste/" class="tile-btn" 
+     style="padding:8px 14px; border:1px solid #DAA520; border-radius:8px; text-decoration:none;">
+     ⬅️ Retour au mois
+  </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,42 @@
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : depensier_list.html
+#   Auteur      : Nathalie
+#   Ticket      : 3.4.3 — Saisie & Ajustements (bouton)
+#   Version     : v2.0
+#   Créé le     : 15-10-2025
+#   Dernière modif : 15-10-2025 18H06 (Europe/Madrid) 🕓
+#   Description : Ajout du bouton “Ajouter une dépense” en haut de page
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depensier_list.html
+# ==================================================== #}
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Dépensier — Liste{% endblock %}
+
+{% block content %}
+<!-- MARQUEUR TEST : DEPENSIER_LIST_ADD_BTN_OK -->
+
+<style>
+  .depensier-banner { position: sticky; top: 0; z-index: 10; background:#DAA520; color:#000; text-align:center; padding:8px 12px; font-weight:600; font-size:1.3em; border-bottom:1px solid rgba(0,0,0,.15);}
+  .depensier-toolbar { display:flex; justify-content:flex-end; gap:10px; margin:10px 0;}
+  .btn { padding:8px 12px; border:1px solid #ccc; background:#f7f7f7; cursor:pointer; text-decoration:none; display:inline-block;}
+</style>
+
+<div class="depensier-banner">
+  {% if societe_name %}Société → DÉPENSIER – {{ societe_name }}
+  {% elif client_name %}Privé / Location → DÉPENSIER – {{ client_name }}
+  {% else %}DÉPENSIER{% endif %}
+</div>
+
+<div class="depensier-toolbar">
+  {# Lien à connecter via urls.py: name 'depensier:create' #}
+  <a class="btn" href="#">➕ Ajouter une dépense</a>
+</div>
+
+<div class="depensier-content">
+  {# Liste/filters/table ici #}
+</div>
+{% endblock %}

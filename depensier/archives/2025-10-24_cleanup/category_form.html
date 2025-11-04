@@ -1,0 +1,30 @@
+<!--
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : category_form.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 / TDB Dépensier (fond + tuiles)
+#   Version     : v1.1
+#   Créé le     : 30-09-2025 11H23 (Europe/Paris)
+#   Dernière modif : 03-10-2025 03h22 (Europe/Paris)
+#   Description : Formulaire de création de catégorie
+#                 - Hérite de base.html
+#                 - Marqueur implicite via TDB
+#				: C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_form.html
+# ====================================================
+-->
+
+
+{% extends "base.html" %}
+{% block content %}
+<h1>Ajouter une catégorie</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Enregistrer</button>
+</form>
+
+<p><a href="{% url 'depensier:depense_list' %}">← Retour à la liste des dépenses</a></p>
+{% endblock %}

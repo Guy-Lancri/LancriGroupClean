@@ -1,0 +1,79 @@
+{% load static %}
+
+<tr id="depense-{{ d.id }}" class="{% if d.annulee %}depense-annulee{% elif d.retour_de %}depense-nc{% endif %}">
+  {# Date + badge R/NC (compact) #}
+  <td style="text-align:center;">
+    {% if d.annulee %}<span class="badge-etat" title="Remboursée">R</span>
+    {% elif d.retour_de %}<span class="badge-etat" title="Retour non compté">NC</span>{% endif %}
+    {{ d.date|date:"d/m/Y" }}
+  </td>
+
+  {# Montant accentué : gras et plus grand ; grisé si annulée ; signe négatif si retour #}
+  <td style="text-align:right; font-size:14px; font-weight:700; {% if d.annulee %}color:#999;{% endif %}">
+    {% if d.retour_de %}-{% endif %}{{ d.montant_total|floatformat:2 }}
+  </td>
+
+  {# Catégorie #}
+  <td>
+    {% if d.categorie %}
+      {{ d.categorie.nom }}
+    {% else %}
+      <span style="color:#999;">—</span>
+    {% endif %}
+  </td>
+
+  {# Magasin + infos chantier/devis en petit #}
+  <td>
+    {% if d.magasin %}
+      {{ d.magasin.nom }}
+      {% if d.magasin.adresse %}
+        <br><small style="color:#777;">{{ d.magasin.adresse }}</small>
+      {% endif %}
+    {% else %}
+      <span style="color:#999;">—</span>
+    {% endif %}
+    {% if d.sous_slug or d.devis_code %}
+      <br>
+      <small style="color:#555;">
+        {% if d.sous_slug %}🏷️ <span title="Chantier (sous-slug)">{{ d.sous_slug }}</span>{% endif %}
+        {% if d.sous_slug and d.devis_code %} · {% endif %}
+        {% if d.devis_code %}🧾 <span title="Réf. devis">{{ d.devis_code }}</span>{% endif %}
+      </small>
+    {% endif %}
+  </td>
+
+  {# N° interne + globe justificatif #}
+  <td>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-right:6px;">
+      <span style="white-space:pre;">
+        {% with n=d.numero_achat|default:d.id %}
+          {% if n < 10 %}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{% elif n < 100 %}&nbsp;&nbsp;&nbsp;&nbsp;{% elif n < 1000 %}&nbsp;&nbsp;&nbsp;{% elif n < 10000 %}&nbsp;&nbsp;{% elif n < 100000 %}&nbsp;{% endif %}{{ n }}
+        {% endwith %}
+      </span>
+
+      {% with j=d.justificatifs.all|first %}
+        {% if j %}
+          {% if j.est_original %}
+            <img src="{% static 'dashboard/icons/globe_gray.png' %}" alt="Original"
+                 title="Langue d’origine : {{ j.get_langue_display }}" width="16" height="16">
+          {% elif j.note == 'ok' %}
+            {% with 'dashboard/icons/globe_'|add:j.langue|add:'.png' as ico %}
+              <a href="{{ j.fichier.url }}" title="Traduction {{ j.get_langue_display }}">
+                <img src="{% static ico %}" alt="{{ j.langue }}" width="16" height="16">
+              </a>
+            {% endwith %}
+          {% elif j.note == 'fail' or j.note == 'erreur' %}
+            <img src="{% static 'dashboard/icons/globe_red.png' %}" alt="Erreur traduction"
+                 title="Erreur de traduction" width="16" height="16">
+          {% else %}
+            <img src="{% static 'dashboard/icons/globe_off.png' %}" alt="Non traduit"
+                 style="opacity:.5;" width="16" height="16">
+          {% endif %}
+        {% else %}
+          <img src="{% static 'dashboard/icons/globe_off.png' %}" alt="Aucun justificatif"
+               style="opacity:.4;" width="16" height="16">
+        {% endif %}
+      {% endwith %}
+    </div>
+  </td>
+</tr>

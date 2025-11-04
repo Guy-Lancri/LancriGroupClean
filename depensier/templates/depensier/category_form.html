@@ -1,0 +1,71 @@
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : category_form.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + style inline Catégorie
+     Version     : v2.0
+     Créé le     : 30-09-2025 11H23 (Europe/Paris)
+     Dernière modif : 16-10-2025 🕓 14h40 (Europe/Paris)
+     Description : Formulaire de création de catégorie (V3) + bandeau-titre fixe
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_form.html
+	 xxx
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .category-form-wrap {
+    margin: 12vh auto;
+    max-width: 640px;
+    border: 2px dotted red;
+    padding: 24px 32px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.8);
+  }
+  .category-form-wrap h1 {
+    color: red;
+    font-weight: 700;
+    text-align: left;
+    margin-bottom: 18px;
+  }
+  .category-form-wrap p { margin: 12px 0; }
+  .category-form-wrap button {
+    margin-top: 18px;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    background-color: #006400;
+    color: #fff;
+    cursor: pointer;
+  }
+  .category-form-wrap button:hover { background-color: #228B22; }
+  .category-form-wrap a { margin-left: 10px; color: red; text-decoration: none; }
+</style>
+
+<div class="category-form-wrap">
+  <h1>AJOUT D’UNE CATÉGORIE</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">✅ Enregistrer</button>
+    <a href="{% url 'depensier:depense_list' %}">❌ Annuler</a>
+  </form>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_form.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\documents.html -->
+{% endblock %}

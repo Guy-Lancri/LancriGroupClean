@@ -1,0 +1,23 @@
+
+<!-- ========= HOME SOCIETES =========
+Date : 21/09/2025
+Heure : 12h00
+Note : repère perso (ne pas renommer le fichier)
+===================================== -->
+
+
+
+
+<!doctype html>
+{% load static %}
+<meta charset="utf-8">
+<h1>TDB Société — {{ societe.nom|default:"(sans nom)" }}</h1>
+
+{% if LOGO %}
+<img src="{% static LOGO %}" alt="Logo" style="position:fixed;top:12px;right:20px;height:40px">
+{% endif %}
+
+<p>Slug: {{ societe.slug|default:request.resolver_match.kwargs.societe_slug }}</p>
+<p>OK template chargé.</p>
+<p>LOGO = {{ LOGO }}</p>
+<p>THEME.background = {{ THEME.background }}</p>

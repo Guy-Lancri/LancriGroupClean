@@ -1,0 +1,149 @@
+<!-- ====================================================
+     Projet      : LancriGroup
+     Module      : Depensier
+     Fichier     : depense_list.html
+     Auteur      : Guy
+     Ticket      : 3.4.1_V3 / Bandeau-titre fixe + UI harmonisée
+     Version     : v2.1
+     Créé le     : 30-09-2025 10H20 (Europe/Paris)
+     Dernière modif : 16-10-2025 🕓 14h00 (Europe/Paris)
+     Description : Liste des dépenses (V3) — intégration bandeau fixe + modernisation UI
+     Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_list.html
+==================================================== -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block header_fixed %}
+  <header class="lg-header-fixed">
+    <div class="lg-header-title">{{ BANDEAU_TITRE }}</div>
+  </header>
+{% endblock %}
+
+{% block content %}
+<style>
+  .depense-list-wrap{
+    margin:12vh auto;
+    max-width:1100px;
+    padding:24px;
+    background:rgba(255,255,255,.85);
+    border-radius:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .depense-list-wrap h1{
+    color:#DAA520;
+    font-weight:700;
+    margin:0 0 16px 0;
+  }
+  .actions{ margin-bottom:18px; }
+  .actions a{ text-decoration:none; }   /* harmonisation liens */
+  .actions button{
+    padding:8px 18px; border:none; border-radius:6px;
+    background-color:#006400; color:#fff; cursor:pointer; margin-right:10px;
+    transition:background-color .2s ease;
+  }
+  .actions button:hover{ background-color:#228B22; }
+
+  table.dep-table, table.totaux-table{
+    width:100%; border-collapse:collapse; font-size:15px;
+  }
+  table.dep-table th, table.dep-table td,
+  table.totaux-table th, table.totaux-table td{
+    padding:10px; border:1px solid #ccc; text-align:left;
+  }
+  table.dep-table thead th{ background:#f2f2f2; }
+  table.dep-table tbody tr:nth-child(even){ background:#fafafa; }
+</style>
+
+<div class="depense-list-wrap">
+  <h1>Liste des dépenses</h1>
+
+  <div class="actions">
+    <a href="{% url 'depensier:depense_create' %}"><button>➕ Ajouter une dépense</button></a>
+    <a href="{% url 'depensier:category_create' %}"><button>📂 Ajouter une catégorie</button></a>
+    <a href="{% url 'depensier:category_list' %}"><button>📋 Voir les catégories</button></a>
+  </div>
+
+  <!-- === Résumé rapide du mois === -->
+  {% if solde_mensuel is not None %}
+    {% if solde_mensuel < 0 %}
+      <p><strong>Solde {{ mois_label|title }} :</strong>
+       <span style="color:red;">Perte de {{ solde_mensuel_abs }} €</span>
+
+         (Entrée de référence : {{ entree_reference }} € ; Dépenses : {{ depenses_mois_total }} €)
+      </p>
+    {% else %}
+      <p><strong>Solde {{ mois_label|title }} :</strong>
+         <span style="color:green;">Gain de {{ solde_mensuel }} €</span>
+         (Entrée de référence : {{ entree_reference }} € ; Dépenses : {{ depenses_mois_total }} €)
+      </p>
+    {% endif %}
+  {% endif %}
+
+  <table class="dep-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Montant</th>
+        <th>Catégorie</th>
+        <th>Commentaire</th>
+        <th>Justificatif</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for depense in depenses %}
+      <tr>
+        <td>{{ depense.date }}</td>
+        <td>{{ depense.montant }}</td>
+        <td>{{ depense.category }}</td>
+        <td>{{ depense.commentaire }}</td>
+        <td>
+          {% if depense.justificatif %}
+            <a href="{{ depense.justificatif.url }}">Voir</a>
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">Aucune dépense trouvée.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- === Totaux globaux et par catégorie === -->
+  <h2>Totaux</h2>
+  <p>Total HT : {{ total_ht }} € — Total TTC : {{ total_ttc }} €</p>
+
+  <h3>Totaux par catégorie</h3>
+  <table class="totaux-table">
+    <thead>
+      <tr>
+        <th>Catégorie</th>
+        <th>Total HT</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in totaux_par_cat %}
+      <tr>
+        <td>{{ item.category__name }}</td>
+        <td>{{ item.total }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="2">Aucune dépense</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!--
+Chemin du fichier : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_list.html
+-->
+
+<!-- === Fichier suivant à traiter :
+C:\Users\Guy\LancriGroup\depensier\templates\depensier\category_list.html -->
+{% endblock %}

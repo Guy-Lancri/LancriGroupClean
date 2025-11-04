@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : ocr_upload.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.5 / OCR — Upload (fondations) + 3.4.5 — Portes (doublon)
+#   Version     : v1.2
+#   Créé le     : 26-10-2025 🕓 11h19 (Europe/Madrid)
+#   Dernière modif : 28-10-2025 🕓 16h20 (Europe/Madrid)
+#   Description : Dépôt justificatif + liste récents + alerte "doublon détecté" (?dup=1) + lien retour liste
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\ocr_upload.html
+# ==================================================== #}
+
+{% block content %}
+
+<style>
+  .ocr-wrap{max-width:920px;margin:24px auto;padding:16px;background:#F7FAFF;border:1px solid #cfe0ff;border-radius:12px;}
+  .ocr-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .ocr-head h2{margin:0;font-size:22px}
+  .ocr-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 16px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #cfe0ff;border-radius:10px;background:#fff;text-decoration:none}
+  .ocr-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .ocr-form input[type="file"]{padding:8px;background:#fff;border:1px solid #cfe0ff;border-radius:8px}
+  .ocr-form select,.ocr-form button{height:36px;border:1px solid #cfe0ff;border-radius:8px;padding:0 10px;background:#fff}
+  .ocr-form button{font-weight:700;cursor:pointer}
+  .ocr-list{margin-top:8px}
+  .ocr-list table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5edff;border-radius:10px;overflow:hidden}
+  .ocr-list th,.ocr-list td{padding:8px 10px;border-bottom:1px dotted #e5edff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ocr-list th{background:#f0f6ff;text-align:left}
+  .ocr-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #cfe0ff;background:#eef5ff}
+
+  /* Alerte doublon */
+  .dup-alert{display:none;margin:0 0 12px;padding:10px 12px;border:1px solid #ffb3b3;background:#fff3f3;color:#7a0000;border-radius:10px;font-size:13px}
+  .dup-alert b{font-weight:800}
+</style>
+
+<div class="ocr-wrap">
+  <div class="ocr-head">
+    <img src="{% static 'dashboard/icons/upload.png' %}" alt="" width="28" height="28">
+    <h2>OCR — Dépôt justificatifs (V1 fondations)</h2>
+  </div>
+
+  <div class="ocr-actions">
+    <a class="btn" href="/s/{{ SOCIETE_SLUG }}/depensier/liste/">
+      <img src="{% static 'dashboard/icons/retour.png' %}" alt="" width="18" height="18"> Retour à la liste
+    </a>
+    <span class="ocr-badge">Création directe de la dépense (montant · date · magasin)</span>
+  </div>
+
+  {# Alerte "doublon détecté" si ?dup=1 #}
+  <div id="dup-alert" class="dup-alert" role="alert" aria-live="polite">
+    <b>Doublon détecté.</b> Ce fichier a déjà été reçu pour cette société.
+  </div>
+
+  <form class="ocr-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="fichier" required>
+    <select name="source">
+      <option value="ocr">OCR (scan/photo)</option>
+      <option value="mail">E-mail</option>
+      <option value="whatsapp_photo">WhatsApp (photo)</option>
+      <option value="whatsapp_text">WhatsApp (texte)</option>
+      <option value="whatsapp_vocal">WhatsApp (vocal)</option>
+      <option value="note_papier">Note papier</option>
+      <option value="manuel">Manuel</option>
+    </select>
+    <button type="submit">Déposer</button>
+    <span class="ocr-badge">Société : {{ SOCIETE_SLUG|default:"—" }}</span>
+  </form>
+
+  <div class="ocr-list">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:70px;">#</th>
+          <th style="width:120px;">Source</th>
+          <th style="width:170px;">Reçu le</th>
+          <th style="width:120px;">Statut</th>
+          <th>Aperçu OCR (brut)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in recents %}
+          <tr>
+            <td>#{{ j.id }}</td>
+            <td>{{ j.get_source_display }}</td>
+            <td>{{ j.received_at|date:"d/m/Y H:i" }}</td>
+            <td>{{ j.get_statut_display }}</td>
+            <td>{{ j.raw_label|default:"—"|truncatechars:80 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Aucun justificatif déposé pour l’instant.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Affiche l’alerte si l’URL contient ?dup=1
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('dup') === '1') {
+    const box = document.getElementById('dup-alert');
+    if (box) box.style.display = 'block';
+    if (box && 'scrollIntoView' in box) box.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+})();
+</script>
+
+{% endblock %}

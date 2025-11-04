@@ -1,0 +1,52 @@
+<!-- ====================================================
+#   Projet      : LancriGroup
+#   Module      : Sociétés
+#   Fichier     : compta_home.html
+#   Auteur      : Nathalie
+#   Ticket      : 3.4.5 — Correction `NoReverseMatch` (societe namespace)
+#   Version     : v1.0
+#   Créé le     : 21-10-2025 08H30 (Europe/Madrid)
+#   Description : Page TDB Compta (placeholder structure fond + escalator)
+#   Chemin      : C:\Users\Guy\LancriGroup\templates\societes\compta_home.html
+# ==================================================== -->
+
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>TDB Compta — {{ societe.nom|default:"Société" }}</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("{% static 'dashboard/background/vistia/fond.png' %}") no-repeat center/cover fixed;
+      color: #222;
+    }
+    .brand { text-align: center; margin: 20px 0; font-size: 28px; font-weight: bold; color: #004080; }
+    .tiles { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 40px; }
+    .tile {
+      width: 130px; height: 65px; border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,.25);
+      background: #eee; display: flex; align-items: center; justify-content: center;
+    }
+    .escalator { position: fixed; bottom: 20px; left: 20px; width: 60px; height: 60px; z-index: 9999; }
+    .escalator img { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="brand">Compta — {{ societe.nom|default:"Société" }}</div>
+
+  <div class="tiles">
+    <div class="tile">📊 Comptabilité</div>
+    <div class="tile">📁 Journaux</div>
+    <div class="tile">💶 Dépenses</div>
+  </div>
+
+  <a href="http://127.0.0.1:8000/s/{{ societe.slug }}/" class="escalator" aria-label="Retour Société">
+    <img src="{% static 'dashboard/icons/escalator.png' %}" alt="Retour Société">
+  </a>
+
+</body>
+</html>

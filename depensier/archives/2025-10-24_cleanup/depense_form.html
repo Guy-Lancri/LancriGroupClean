@@ -1,0 +1,64 @@
+{# 
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : depense_form.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 / TDB Dépensier (fond + tuiles)
+#   Version     : v1.5
+#   Créé le     : 30-09-2025
+#   Dernière modif : 05-10-2025 10H38 (Europe/Paris)
+#   Description : Formulaire de création/modification d’une dépense
+#                 - Champ magasin normalisé (magasin_fk)
+#                 - Hérite de dashboard/base.html
+#                 - Marqueur implicite via utilisation dans TDB
+#   Vérifier pour 05-10-2025 10H12 (Europe/Paris)
+#				:C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_form.html
+# ====================================================
+#}
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}Ajouter une dépense{% endblock %}
+
+{% block content %}
+  <h1 style="color:white; text-shadow:0 0 6px black; margin:20px 0 10px;">Ajouter une dépense</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    <table style="background:rgba(255,255,255,.9); border-collapse:collapse;">
+      <tr>
+        <th style="text-align:left; padding:6px 10px;">{{ form.date.label_tag }}</th>
+        <td style="padding:6px 10px;">{{ form.date }}</td>
+      </tr>
+      <tr>
+        <th style="text-align:left; padding:6px 10px;">{{ form.montant.label_tag }}</th>
+        <td style="padding:6px 10px;">{{ form.montant }}</td>
+      </tr>
+      <tr>
+        <th style="text-align:left; padding:6px 10px;">{{ form.category.label_tag }}</th>
+        <td style="padding:6px 10px;">{{ form.category }}</td>
+      </tr>
+      <!-- === [3.4.4.A] Champ Magasin normalisé (sélecteur) === -->
+      <tr>
+        <th style="text-align:left; padding:6px 10px;">{{ form.magasin_fk.label_tag }}</th>
+        <td style="padding:6px 10px;">{{ form.magasin_fk }}</td>
+      </tr>
+      <!-- === [/3.4.4.A] === -->
+      <!-- Champ texte historique (lecture seule) -->
+      <tr>
+        <th style="text-align:left; padding:6px 10px;">{{ form.magasin.label_tag }}</th>
+        <td style="padding:6px 10px;">{{ form.magasin }}</td>
+      </tr>
+      <tr>
+        <th style="text-align:left; padding:6px 10px;">{{ form.commentaire.label_tag }}</th>
+        <td style="padding:6px 10px;">{{ form.commentaire }}</td>
+      </tr>
+    </table>
+
+    <div style="margin-top:12px;">
+      <button type="submit">💾 Enregistrer</button>
+      <a href="{% url 'depensier:depense_list' SOCIETE_SLUG %}">↩︎ Annuler</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!--
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Depensier
+#   Fichier     : depense_list.html
+#   Auteur      : Guy (MAJ Nathalie)
+#   Ticket      : 3.4.5 / TDB Dépensier (fond + tuiles)
+#   Version     : v1.2
+#   Créé le     : 03-10-2025 (Europe/Paris)
+#   Dernière modif : 21-10-2025 (Europe/Madrid)
+#   Description : Liste des dépenses — hérite de dashboard/base.html
+#                 - Liens internes corrigés (sans namespace)
+#                 - Marqueur DEPENSE_LIST_OK
+#   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\depense_list.html
+# ====================================================
+-->
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Dépensier — Liste des dépenses{% endblock %}
+
+{% block content %}
+<!-- MARQUEUR TEST : DEPENSE_LIST_OK -->
+
+<h1 style="color:white; text-shadow:0 0 6px black; margin:20px 0 10px;">
+  Liste des dépenses
+</h1>
+
+<table style="width:100%; max-width:980px; border-collapse:collapse; background:rgba(255,255,255,.88);">
+  <thead>
+    <tr>
+      <th style="text-align:left; padding:8px; border-bottom:1px solid #ddd;">Date</th>
+      <th style="text-align:right; padding:8px; border-bottom:1px solid #ddd;">Montant</th>
+      <th style="text-align:left; padding:8px; border-bottom:1px solid #ddd;">Catégorie</th>
+      <th style="text-align:left; padding:8px; border-bottom:1px solid #ddd;">Commentaire</th>
+      <th style="text-align:left; padding:8px; border-bottom:1px solid #ddd;">Magasin</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for depense in depenses %}
+      <tr>
+        <td style="padding:8px; border-bottom:1px solid #eee;">{{ depense.date }}</td>
+        <td style="padding:8px; border-bottom:1px solid #eee; text-align:right;">{{ depense.montant }}</td>
+        <td style="padding:8px; border-bottom:1px solid #eee;">{{ depense.category }}</td>
+        <td style="padding:8px; border-bottom:1px solid #eee;">{{ depense.commentaire }}</td>
+        <td style="padding:8px; border-bottom:1px solid #eee;">{{ depense.magasin_fk }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5" style="padding:12px; text-align:center; color:#666;">
+          Aucune dépense à afficher.
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p style="margin-top:14px;">
+  <a href="/s/{{ SOCIETE_SLUG }}/depensier/">← Retour au TDB Dépensier</a>
+</p>
+{% endblock %}

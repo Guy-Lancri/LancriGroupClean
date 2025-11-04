@@ -1,0 +1,115 @@
+{# ====================================================
+   Projet      : LancriGroup
+   Module      : Depensier
+   Fichier     : templates/depensier/partials/_magasin_form_inline.html
+   Auteur      : Nathalie (pour Guy)
+   Ticket      : 3.4.3_V3-A — Inline Magasin (étape 2)
+   Version     : v1.1
+   Créé le     : 19-10-2025 (Europe/Madrid)
+   Dernière modif : 23-10-2025 🕓 18h00 (Europe/Madrid)
+   Description : Formulaire inline (HTMX) pour créer un magasin sans rechargement (2 lignes × 4 champs + ligne d’évaluation)
+   Contexte    : attendu 'SOCIETE_SLUG' et 'form' = MagasinQuickForm
+   Chemin      : C:\Users\Guy\LancriGroup\depensier\templates\depensier\partials\_magasin_form_inline.html
+=================================================== #}
+
+<form
+  id="form-inline-magasin"
+  action="{% url 'depensier:inline_magasin_create' societe_slug=SOCIETE_SLUG %}"
+  method="post"
+  hx-post="{% url 'depensier:inline_magasin_create' societe_slug=SOCIETE_SLUG %}"
+  hx-trigger="submit"
+  hx-target="#inline-magasin-form-wrapper"
+  hx-swap="outerHTML"
+  hx-on::after-request="
+    if (event.detail.xhr && event.detail.xhr.response) {
+      try {
+        const data = JSON.parse(event.detail.xhr.response);
+        if (data.ok) {
+          if (data.row_html) {
+            const tbody = document.querySelector('#magasin-tbody');
+            if (tbody) tbody.insertAdjacentHTML('afterbegin', data.row_html);
+          }
+          const form = document.getElementById('form-inline-magasin');
+          if (form) form.reset();
+        } else if (data.form_html) {
+          document.querySelector('#inline-magasin-form-wrapper').outerHTML = data.form_html;
+        } else if (data.msg) {
+          alert(data.msg);
+        }
+      } catch(e){}
+    }"
+  class="card"
+  style="display:block; padding:1rem; border:1px solid #ccd6ff; border-radius:10px; background:transparent; box-shadow:0 2px 6px rgba(0,0,0,0.06);"
+>
+  {% csrf_token %}
+
+  <!-- ===== Ligne 1 : 4 champs ===== -->
+  <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:.75rem; align-items:end;">
+    <div>
+      <label for="{{ form.nom.id_for_label }}"><strong>Nom *</strong></label><br>
+      {{ form.nom }}
+      {% if form.nom.errors %}<div class="err">{{ form.nom.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.ville.id_for_label }}"><strong>Ville</strong></label><br>
+      {{ form.ville }}
+      {% if form.ville.errors %}<div class="err">{{ form.ville.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.pays.id_for_label }}"><strong>Pays</strong></label><br>
+      {{ form.pays }}
+      {% if form.pays.errors %}<div class="err">{{ form.pays.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.nif.id_for_label }}"><strong>N° TVA / NIF / CIF</strong></label><br>
+      {{ form.nif }}
+      {% if form.nif.errors %}<div class="err">{{ form.nif.errors|join:", " }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- ===== Respiration (1 ligne vide) ===== -->
+  <div style="height:12px;"></div>
+
+  <!-- ===== Ligne 2 : 4 champs ===== -->
+  <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:.75rem; align-items:end;">
+    <div style="grid-column: span 2;">
+      <label for="{{ form.adresse.id_for_label }}"><strong>Adresse</strong></label><br>
+      {{ form.adresse }}
+      {% if form.adresse.errors %}<div class="err">{{ form.adresse.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.telephone.id_for_label }}"><strong>Téléphone / Contact</strong></label><br>
+      {{ form.telephone }}
+      {% if form.telephone.errors %}<div class="err">{{ form.telephone.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div>
+      <label for="{{ form.email.id_for_label }}"><strong>Email ou site web</strong></label><br>
+      {{ form.email }}
+      {% if form.email.errors %}<div class="err">{{ form.email.errors|join:", " }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- ===== Respiration (1 ligne vide) ===== -->
+  <div style="height:12px;"></div>
+
+  <!-- ===== Ligne d’évaluation (🙂 😐 😕 😡) ===== -->
+  <div style="display:flex; align-items:center; gap:10px; padding:.35rem .5rem; border:1px dashed #b9c7ff; border-radius:8px; background:transparent;">
+    <input type="hidden" name="avis_visuel" id="avis_visuel" value="">
+    <span style="font-weight:700; opacity:.8;">Appréciation :</span>
+    <button type="button" data-v=":)" onclick="document.getElementById('avis_visuel').value='smile'; this.parentElement.querySelectorAll('button').forEach(b=>b.style.opacity=.5); this.style.opacity=1;" style="font-size:20px; border:none; background:transparent; cursor:pointer;">🙂</button>
+    <button type="button" data-v=":|" onclick="document.getElementById('avis_visuel').value='neutral'; this.parentElement.querySelectorAll('button').forEach(b=>b.style.opacity=.5); this.style.opacity=1;" style="font-size:20px; border:none; background:transparent; cursor:pointer; opacity:.5;">😐</button>
+    <button type="button" data-v=":/" onclick="document.getElementById('avis_visuel').value='meh'; this.parentElement.querySelectorAll('button').forEach(b=>b.style.opacity=.5); this.style.opacity=1;" style="font-size:20px; border:none; background:transparent; cursor:pointer; opacity:.5;">😕</button>
+    <button type="button" data-v=">:(" onclick="document.getElementById('avis_visuel').value='angry'; this.parentElement.querySelectorAll('button').forEach(b=>b.style.opacity=.5); this.style.opacity=1;" style="font-size:20px; border:none; background:transparent; cursor:pointer; opacity:.5;">😡</button>
+  </div>
+
+  <div style="margin-top:1rem; text-align:right;">
+    <button type="submit" style="background:#007bff; color:#fff; border:none; border-radius:5px; padding:.5rem 1rem; cursor:pointer;">
+      🏬 Enregistrer le magasin
+    </button>
+  </div>
+</form>

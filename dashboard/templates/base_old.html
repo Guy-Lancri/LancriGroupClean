@@ -1,0 +1,69 @@
+
+<!-- 
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dashboard
+#   Fichier     : base.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.6 / Vérification héritage base.html
+#   Version     : v1.5
+#   Créé le     : 04-10-2025 03h40 (Europe/Paris)
+#   Dernière modif : 11-10-2025 21H00 (Europe/Paris)
+#   Description : Layout parent unique (fond dynamique THEME.background)
+#                 Corrigé : vérifié pour chargement depuis "base.html" (pas dashboard/base.html)
+# ====================================================
+-->
+
+{% load static %}
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Lancri Group{% endblock %}</title>
+  {% block extra_head %}{% endblock %}
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+    body {
+      position: relative;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-attachment: fixed;
+      background-size: cover;
+    }
+    .page-wrap {
+      position: relative;
+      z-index: 10; /* contenu principal */
+      min-height: 100%;
+    }
+    /* couche supérieure pour les boutons fixes */
+    .ui-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: 2147480000; /* visible partout */
+      pointer-events: none; /* laisse passer les clics sauf sur ses enfants */
+    }
+    .ui-fixed > * {
+      pointer-events: auto; /* réactive clics sur les boutons eux-mêmes */
+    }
+  </style>
+</head>
+
+{% with bg=THEME.background|default:'dashboard/background/lancrigroup/fond/fond_lancrigroup.png' %}
+<body style="background-image:url('{% static bg %}');">
+  <div class="page-wrap">
+    {% block content %}{% endblock %}
+  </div>
+
+  <div class="ui-fixed">
+    {% block ui_fixed %}{% endblock %}
+  </div>
+</body>
+{% endwith %}
+</html>

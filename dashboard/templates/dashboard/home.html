@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+{#
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dashboard
+#   Fichier     : home.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.6 / Icônes escalator & escalier TDB Compta
+#   Version     : v4.2
+#   Créé le     : 28-09-2025
+#   Dernière modif : 13-10-2025 06H35 (UTC) / 08H35 (Europe/Paris)
+#   Description : TDB Lancri Group — rétablissement tuile Compta + correctif lien Dépensier
+#   Chemin : C:\Users\Guy\LancriGroup\dashboard\templates\dashboard\home.html
+# ====================================================
+#}
+
+{% block title %}Tableau de bord — Lancri Group{% endblock %}
+
+{% block content %}
+<!-- MARQUEUR TEST : HOLDING_HOME_OK -->
+
+<style>
+  .grid-2 {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: start;
+    width: 100%;
+    padding-left: 50px;
+    padding-top: 10px;
+  }
+  .stack-left { display: grid; gap: 14px; }
+  .stack-right {
+    display: grid;
+    gap: 14px;
+    justify-self: end;
+    margin-top: 30px;
+    margin-right: 135px;
+  }
+  .tile {
+    position: relative;
+    width: 140px;
+    height: 80px;
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    display: block;
+    background: #111;
+  }
+  .tile > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center left;
+    display: block;
+  }
+  .title-lg {
+    color: #FFD700;
+    text-shadow: 0 0 8px black;
+    text-align: center;
+    margin: 20px 0 8px;
+  }
+</style>
+
+<h1 class="title-lg">Tableau de bord — Lancri Group</h1>
+
+<div class="grid-2">
+  <div class="stack-left">
+    <!-- ✅ Vistia -->
+    <a class="tile" href="/s/vistia/">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_vistia/tuile_vistia.png' %}" alt="Vistia">
+    </a>
+
+    <!-- ✅ Compta -->
+    <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_compta/tuile_compta.png' %}" alt="Compta">
+    </a>
+
+    <!-- ✅ LGJA -->
+    <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_lgja/tuile_lgja.png' %}" alt="LGJA">
+    </a>
+
+    <!-- ✅ VillaAssist -->
+    <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_villaassist/tuile_villaassist.png' %}" alt="VillaAssist">
+    </a>
+
+    <!-- ✅ VillaSecur -->
+    <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_villasecur/tuile_villasecur.png' %}" alt="VillaSecur">
+    </a>
+
+    <!-- ✅ Dépensier (corrigé 3.4.6) -->
+    <a class="tile" href="{% url 'dashboard:goto_depensier' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_depensier/tuile_depensier/tuile_depensier.png' %}" alt="Dépensier">
+    </a>
+  </div>
+
+  <!-- ✅ LancriGroup -->
+  <div class="stack-right">
+    <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_lancrigroup/tuile/tuile_lancrigroup.png' %}" alt="LancriGroup">
+    </a>
+  </div>
+</div>
+{% endblock %}

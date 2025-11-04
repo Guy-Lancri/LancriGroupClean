@@ -1,0 +1,62 @@
+Bonjour Nathalie, MD
+Vous avez dit :
+Dis moi quelle langue sont possible dans paddleocr
+Vous avez dit :
+Ce que j'ai besoin: le fr, en, es, nl, dc, ch. Tu me dis que Alphabet latin générique est un bon compromis toute les langue de la liste ci-dessus sont comprise? Pour mon projet je dois toucher toute l'Eur
+Vous avez dit :
+Plus tard, il y a un moyen pour ajouter le chinois? Je dois acheter des machines en chine
+Vous avez dit :
+MD
+Hier tu m'as dit qu'il y avait un autre ocr payant et lui il parle chinois?
+Vous avez dit :
+il faut mettre des portes pour une de ces app?
+Vous avez dit :
+quel est le coût de ces app?
+Vous avez dit :
+en moyenne 18,00€/An  et Abbyy
+Vous avez dit :
+Je suis occupé à me poser la question, l'abonnement Google peut se supprimer directement?
+Vous avez dit :
+Ne serait ce pas mieux et moins compliqué de le mettre directement? dans le logiciel ou bien c'est soit l'un soit l'autre?
+Vous avez dit :
+dans le dépensier les factures traduites doivent être une copie conforme à l'original, timbres, cachets, logo, 
+Vous avez dit :
+paddleOCR fait cela aussi?
+Vous avez dit :
+fait moi un tableau avec les différences
+Vous avez dit :
+PaddleOcr ne me convient pas, depuis le début j'ai dit que les documents notariaux et autres doivent être identique en facture Leroy Merlin doit être une facture Leroy Merlin, mais traduite
+Vous avez dit :
+Pour la location LG pourra faire plusieurs options de location. Ce que je propose c'est intégrer Google Document AI + Translate API en attente. A ajouter dans le document traduit, cette traduction est à titre informatique et proche de la réalité, pour une traduction jurée,
+Vous avez dit :
+En mode traduction nous optons pour la gratuité, en mode fonctionnement nous optons pour le payant
+Vous avez dit :
+Non lg sera, normalement, domicilié à Dubaï donc Google traduction 
+Vous avez dit :
+mais pour 1,5€ il y a 1000 traduction?
+Vous avez dit :
+oui les entêtes  ne doivent pas être traduite, juste le contenu
+Vous avez dit :
+récapitulons 1 traducteur Google Traducteur, il ne faut pas compliquer les choses simple. Les entêtes sont inchangée, la mention de protection de la traduction en filigrane rouge en travers de la page 
+Vous avez dit :
+ce filigrane doit être dans la langue traduite par l'utilisateur, prévoir une porte. Une porte pour le locataire choix de la traduction. Tu vois qq chose à apporter?
+Vous avez dit :
+Oui mais je ne suis pas encore préparé pour Original disponible sur demande une porte pour gris en attente et noir lorsque nous serons prêts?
+Vous avez dit :
+et le choix de la personne, il faut que la personne nous demande une traduction jurée 
+Vous avez dit :
+oui et pour l'instant, lorsque l'on demande une traduction jurée, je ne peux que le faire en Espagnol français il faut mettre les langues possibles es fr, fr es je ne vois pas comment le dire à la personne il y a un coût supplémentaire aussi qui doit être demandé par la personne qui le demande payement 1 traduction 2 et dois être payé facture reçue facture à payer directement
+Vous avez dit :
+oui, cela me semble bien, mais 72 heures me parait court de 72 heures à une semaine me semble plus réaliste, il faut que nous ajoutions une db de traducteur qui reçoive le courrier, auto,  original et la traduction émise par Google par mail. Pour le paiement argent reçu facture envoyée auto aucune manutention humaine
+Vous avez dit :
+il manque une étape vérification par Google de la traduction, tant pour les fautes de frappe que pour la traduction, ?
+Vous avez dit :
+Demander un brouillon au traducteur, et après vérification attention faute de frappe soulignée le traducteur corrige goggle vérifie à nouveau ok envoi au net au client, reception de la FV traducteur payer directement, auto
+Vous avez dit :
+voila il faut mettre des portes la ou il faut,
+Vous avez dit :
+oui pour différé  je pense que nous avons fait le tour de ce que nous avons discuté ce matin?
+Vous avez dit :
+Nous sommes demain matin
+
+Chat

@@ -1,0 +1,22 @@
+<!-- 
+# ====================================================
+#   Projet      : LancriGroup
+#   Module      : Dashboard
+#   Fichier     : placeholder.html
+#   Auteur      : Guy
+#   Ticket      : 3.4.5 / Mode “Site en construction”
+#   Version     : v1.0
+#   Créé le     : 08-10-2025 22h55 (Europe/Paris)
+#   Description : Page temporaire “Module en construction” commune à toutes les tuiles
+# ====================================================
+-->
+
+{% extends "base.html" %}
+{% block title %}Module en construction{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:4rem 1rem;">
+  <h1>🚧 Module en construction</h1>
+  <p>Cette tuile est bien connectée mais le module n’est pas encore actif.</p>
+	<a href="{% url 'dashboard:dashboard_home' %}">↩︎ Retour au tableau de bord</a>
+</div>
+{% endblock %}
