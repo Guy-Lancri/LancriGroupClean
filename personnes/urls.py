@@ -14,6 +14,16 @@ urlpatterns = [
         views.personne_conversation_la,
         name="personne_conversation_la",
     ),
+    path(
+        "edit/<int:pk>/seance/demarrer/",
+        views.personne_seance_demarrer_la,
+        name="personne_seance_demarrer_la",
+    ),
+    path(
+        "edit/<int:pk>/seance/<int:seance_id>/observations/",
+        views.personne_seance_obs_la,
+        name="personne_seance_obs_la",
+    ),
     path("toggle/<int:pk>/", views.personne_toggle_statut, name="personne_toggle_statut"),
     path("pays/<int:pk>/", views.pays_identification, name="pays_identification"),
 ]

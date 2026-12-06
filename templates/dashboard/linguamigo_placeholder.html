@@ -20,20 +20,31 @@
   <div style="text-align:center;margin:1.25rem 0 0.5rem;">
     {% if personne_sel %}
     <a href="{% url 'personne_conversation_la' personne_sel.pk %}"
-       style="display:inline-block;background:#1a1a1a;color:#FFD700;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;">
+       style="display:inline-block;background:#1a1a1a;color:#FFD700;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;margin:0.25rem;">
       Démarrer la conversation
+    </a>
+    <a href="{% url 'personne_seance_demarrer_la' personne_sel.pk %}"
+       style="display:inline-block;background:#1a1a1a;color:#FFD700;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;margin:0.25rem;">
+      Démarrer une séance
     </a>
     <p style="margin-top:0.55rem;font-size:0.92rem;color:#444;">
       Élève sélectionné :
       <strong>{{ personne_sel.prenom }} {{ personne_sel.nom }}</strong>
       ·
       <a href="{% url 'personne_edit' personne_sel.pk %}?from=la">ouvrir la fiche</a>
+      ·
+      <a href="{% url 'personne_cahier_la' personne_sel.pk %}">Cahier</a>
     </p>
     {% else %}
     <button type="button" disabled
             title="Ouvrez d’abord une fiche (recherche ci-dessous)"
-            style="background:#ccc;color:#666;padding:12px 20px;border:0;border-radius:10px;font-weight:700;cursor:not-allowed;">
+            style="background:#ccc;color:#666;padding:12px 20px;border:0;border-radius:10px;font-weight:700;cursor:not-allowed;margin:0.25rem;">
       Démarrer la conversation
+    </button>
+    <button type="button" disabled
+            title="Ouvrez d’abord une fiche (recherche ci-dessous)"
+            style="background:#ccc;color:#666;padding:12px 20px;border:0;border-radius:10px;font-weight:700;cursor:not-allowed;margin:0.25rem;">
+      Démarrer une séance
     </button>
     <p style="margin-top:0.55rem;font-size:0.92rem;color:#666;">
       Sans fiche ouverte / personne sélectionnée → pas de démarrage.

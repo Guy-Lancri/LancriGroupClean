@@ -11,13 +11,17 @@ from .models import (
     PersonneJournal,
     ProfilLinguAmigo,
     ObjectifLangueLinguAmigo,
+    SeanceCoursLinguAmigo,
 )
 from .forms import PersonneForm
 from .linguamigo import (
     DUREE_QUARTS_CHOIX,
     ajouter_seance_cours,
     enregistrer_objectifs_langue,
+    enregistrer_observations_seance,
+    langues_profil,
     questions_entretien,
+    questions_observations_seance,
     source_depuis_champs,
     stats_cahier,
 )
@@ -269,6 +273,117 @@ def personne_conversation_la(request, pk):
         "questions": questions,
         "objectif_existant": objectif_existant,
         "langue_preselect": langue_preselect,
+        "erreur": erreur,
+        "depuis_la": True,
+    })
+
+
+def personne_seance_demarrer_la(request, pk):
+    """Démarrer une séance de cours — personne connue, langue cible à apprendre."""
+    personne = get_object_or_404(Personne, pk=pk)
+    profil, _ = ProfilLinguAmigo.objects.get_or_create(personne=personne)
+    langues_apprendre = langues_profil(profil)
+    erreur = ""
+    objectif = None
+
+    if request.method == "POST":
+        raw_langue = (request.POST.get("langue_cible") or "").strip()
+        langue = None
+        if raw_langue.isdigit():
+            langue = next(
+                (l for l in langues_apprendre if l.pk == int(raw_langue)),
+                None,
+            )
+        if langue is None and len(langues_apprendre) == 1:
+            langue = langues_apprendre[0]
+        if langue is None:
+            erreur = "Choisissez la langue à apprendre pour cette séance."
+        else:
+            raw_date = (request.POST.get("date_seance") or "").strip()
+            try:
+                date_seance = datetime.strptime(raw_date, "%Y-%m-%d").date()
+            except ValueError:
+                date_seance = timezone.localdate()
+            try:
+                duree = int(request.POST.get("duree") or 4)
+            except ValueError:
+                duree = 4
+            raw_num = (request.POST.get("numero") or "").strip()
+            try:
+                numero = int(raw_num) if raw_num else None
+            except ValueError:
+                numero = None
+            seance = ajouter_seance_cours(
+                profil,
+                date_seance=date_seance,
+                duree_quarts_heure=duree,
+                numero=numero,
+                niveau=(request.POST.get("niveau") or "").strip(),
+                langue=langue,
+                valide=True,
+            )
+            return redirect(
+                reverse("personne_seance_obs_la", args=[personne.pk, seance.pk])
+            )
+
+    langue_preselect = langues_apprendre[0] if len(langues_apprendre) == 1 else None
+    if langue_preselect:
+        objectif = ObjectifLangueLinguAmigo.objects.filter(
+            profil=profil, langue=langue_preselect
+        ).first()
+
+    return render(request, "personnes/seance_demarrer_la.html", {
+        "personne": personne,
+        "profil_la": profil,
+        "langues_apprendre": langues_apprendre,
+        "langue_preselect": langue_preselect,
+        "objectif": objectif,
+        "duree_choix": DUREE_QUARTS_CHOIX,
+        "date_defaut": timezone.localdate().isoformat(),
+        "erreur": erreur,
+        "depuis_la": True,
+    })
+
+
+def personne_seance_obs_la(request, pk, seance_id):
+    """Observations point 2 (côté prof) — oral et/ou écrit, liées à la séance."""
+    personne = get_object_or_404(Personne, pk=pk)
+    profil, _ = ProfilLinguAmigo.objects.get_or_create(personne=personne)
+    seance = get_object_or_404(
+        SeanceCoursLinguAmigo, pk=seance_id, profil=profil
+    )
+    questions = questions_observations_seance()
+    erreur = ""
+
+    if request.method == "POST":
+        modes = [
+            (request.POST.get("mode_obs_comprehension") or "saisie").strip(),
+            (request.POST.get("mode_obs_production") or "saisie").strip(),
+            (request.POST.get("mode_obs_prononciation") or "saisie").strip(),
+            (request.POST.get("mode_obs_temps") or "saisie").strip(),
+            (request.POST.get("mode_obs_aides") or "saisie").strip(),
+            (request.POST.get("mode_obs_rappel") or "saisie").strip(),
+        ]
+        source = (request.POST.get("source") or "").strip()
+        if source not in ("oral", "saisie", "mixte"):
+            source = source_depuis_champs(modes)
+        enregistrer_observations_seance(
+            seance,
+            comprehension=request.POST.get("obs_comprehension") or "",
+            production=request.POST.get("obs_production") or "",
+            prononciation=request.POST.get("obs_prononciation") or "",
+            temps=request.POST.get("obs_temps") or "",
+            aides=request.POST.get("obs_aides") or "",
+            rappel=request.POST.get("obs_rappel") or "",
+            source=source,
+        )
+        return redirect(reverse("personne_cahier_la", args=[personne.pk]))
+
+    return render(request, "personnes/seance_obs_la.html", {
+        "personne": personne,
+        "profil_la": profil,
+        "seance": seance,
+        "questions": questions,
         "erreur": erreur,
         "depuis_la": True,
     })

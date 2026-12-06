@@ -155,7 +155,13 @@ class SeanceCoursLinguAmigoAdmin(admin.ModelAdmin):
         "niveau",
         "duree_quarts_heure",
         "valide",
+        "obs_source",
         "profil",
     )
-    list_filter = ("date_seance", "langue")
-    search_fields = ("libelle", "profil__personne__nom", "profil__personne__prenom")
+    list_filter = ("date_seance", "langue", "obs_source")
+    search_fields = (
+        "libelle",
+        "profil__personne__nom",
+        "profil__personne__prenom",
+        "obs_rappel",
+    )

@@ -393,10 +393,37 @@ class SeanceCoursLinguAmigo(models.Model):
     valide = models.BooleanField(default=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 
+    # Point 2 — observations pédagogiques (côté professeur uniquement)
+    obs_comprehension = models.TextField(blank=True)
+    obs_production = models.TextField(blank=True)
+    obs_prononciation = models.TextField(blank=True)
+    obs_temps = models.TextField(blank=True)
+    obs_aides = models.TextField(blank=True)
+    obs_rappel = models.TextField(blank=True)
+    obs_source = models.CharField(
+        max_length=16,
+        choices=ObjectifLangueLinguAmigo.SOURCE_CHOICES,
+        default=ObjectifLangueLinguAmigo.SOURCE_SAISIE,
+        blank=True,
+    )
+    obs_capture_le = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         verbose_name = "Séance cours LinguAmigo"
         verbose_name_plural = "Séances cours LinguAmigo"
         ordering = ["-date_seance", "-pk"]
+
+    def a_observations(self):
+        return any(
+            [
+                self.obs_comprehension,
+                self.obs_production,
+                self.obs_prononciation,
+                self.obs_temps,
+                self.obs_aides,
+                self.obs_rappel,
+            ]
+        )
 
     def duree_label(self):
         q = self.duree_quarts_heure or 0

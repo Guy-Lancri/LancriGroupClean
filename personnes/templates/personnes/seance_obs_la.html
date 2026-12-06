@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Observations séance — {{ personne }}</title>
+    <style>
+        body { font-family: Georgia, "Times New Roman", serif; margin: 1.5rem 2rem; color: #111; max-width: 42rem; }
+        h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .meta, .hint { color: #555; margin-bottom: 0.85rem; }
+        .nav a { margin-right: 0.6rem; }
+        .err { color: #a00; }
+        label { display: block; font-weight: 700; margin: 0.85rem 0 0.3rem; }
+        textarea { width: 100%; min-height: 3rem; box-sizing: border-box; font: inherit; padding: 0.45rem; }
+        button { font: inherit; }
+        .q-block { margin: 0.85rem 0 1.1rem; padding-bottom: 0.45rem; border-bottom: 1px solid #e5e5e5; }
+        .q-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 0.3rem 0 0.4rem; }
+        .q-actions button { padding: 0.3rem 0.65rem; font-size: 0.92rem; }
+        .q-actions button.listening { background: #a00; color: #fff; border-color: #a00; }
+        .badge { font-size: 0.8rem; padding: 0.15rem 0.45rem; border-radius: 4px; background: #eee; color: #444; }
+        .badge.oral { background: #e8f2ff; color: #1a4a8a; }
+        .badge.saisie { background: #f3f3f3; color: #555; }
+        .staff { background: #faf6e8; padding: 0.2rem 0.45rem; border-radius: 4px; font-size: 0.88rem; }
+        #oral-status { font-size: 0.9rem; color: #444; margin: 0.5rem 0; }
+        #source-label { font-size: 0.92rem; margin: 0.75rem 0; }
+    </style>
+</head>
+<body>
+    <p class="nav">
+        <a href="{% url 'personne_cahier_la' personne.pk %}">← Cahier</a>
+        <a href="{% url 'personne_seance_demarrer_la' personne.pk %}">Nouvelle séance</a>
+        <a href="{% url 'personne_edit' personne.pk %}?from=la">Fiche</a>
+    </p>
+
+    <h1>Observations de séance (point 2)</h1>
+    <p class="meta">
+        {{ personne.prenom }} {{ personne.nom }}
+        · {{ seance.date_seance|date:"d/m/Y" }}
+        · {{ seance.duree_label }}
+        {% if seance.langue %}<span class="staff">Langue interne : {{ seance.langue.nom }}</span>{% endif %}
+    </p>
+    <p class="hint">
+        Côté professeur. Oral et/ou écrit par champ ; silence micro ~7 s ; 2ᵉ clic continue la phrase.
+        Le client ne voit pas la langue interne.
+    </p>
+
+    {% if erreur %}<p class="err">{{ erreur }}</p>{% endif %}
+    <p id="oral-status"></p>
+
+    <form method="post" id="form-obs">
+        {% csrf_token %}
+        <input type="hidden" name="source" id="source-field" value="{{ seance.obs_source|default:'saisie' }}">
+
+        {% with fields=seance %}
+        <div class="q-block">
+            <label for="obs_comprehension">Compréhension — {{ questions.comprehension }}</label>
+            <div class="q-actions">
+                <button type="button" class="btn-micro" data-field="obs_comprehension">Répondre au micro</button>
+                <span class="badge saisie" data-badge="obs_comprehension">Écrit</span>
+            </div>
+            <input type="hidden" name="mode_obs_comprehension" id="mode_obs_comprehension" value="saisie">
+            <textarea id="obs_comprehension" name="obs_comprehension" class="reponse" data-field="obs_comprehension">{{ seance.obs_comprehension }}</textarea>
+        </div>
+
+        <div class="q-block">
+            <label for="obs_production">Production — {{ questions.production }}</label>
+            <div class="q-actions">
+                <button type="button" class="btn-micro" data-field="obs_production">Répondre au micro</button>
+                <span class="badge saisie" data-badge="obs_production">Écrit</span>
+            </div>
+            <input type="hidden" name="mode_obs_production" id="mode_obs_production" value="saisie">
+            <textarea id="obs_production" name="obs_production" class="reponse" data-field="obs_production">{{ seance.obs_production }}</textarea>
+        </div>
+
+        <div class="q-block">
+            <label for="obs_prononciation">Prononciation — {{ questions.prononciation }}</label>
+            <div class="q-actions">
+                <button type="button" class="btn-micro" data-field="obs_prononciation">Répondre au micro</button>
+                <span class="badge saisie" data-badge="obs_prononciation">Écrit</span>
+            </div>
+            <input type="hidden" name="mode_obs_prononciation" id="mode_obs_prononciation" value="saisie">
+            <textarea id="obs_prononciation" name="obs_prononciation" class="reponse" data-field="obs_prononciation">{{ seance.obs_prononciation }}</textarea>
+        </div>
+
+        <div class="q-block">
+            <label for="obs_temps">Temps — {{ questions.temps }}</label>
+            <div class="q-actions">
+                <button type="button" class="btn-micro" data-field="obs_temps">Répondre au micro</button>
+                <span class="badge saisie" data-badge="obs_temps">Écrit</span>
+            </div>
+            <input type="hidden" name="mode_obs_temps" id="mode_obs_temps" value="saisie">
+            <textarea id="obs_temps" name="obs_temps" class="reponse" data-field="obs_temps">{{ seance.obs_temps }}</textarea>
+        </div>
+
+        <div class="q-block">
+            <label for="obs_aides">Aides — {{ questions.aides }}</label>
+            <div class="q-actions">
+                <button type="button" class="btn-micro" data-field="obs_aides">Répondre au micro</button>
+                <span class="badge saisie" data-badge="obs_aides">Écrit</span>
+            </div>
+            <input type="hidden" name="mode_obs_aides" id="mode_obs_aides" value="saisie">
+            <textarea id="obs_aides" name="obs_aides" class="reponse" data-field="obs_aides">{{ seance.obs_aides }}</textarea>
+        </div>
+
+        <div class="q-block">
+            <label for="obs_rappel">Rappel — {{ questions.rappel }}</label>
+            <div class="q-actions">
+                <button type="button" class="btn-micro" data-field="obs_rappel">Répondre au micro</button>
+                <span class="badge saisie" data-badge="obs_rappel">Écrit</span>
+            </div>
+            <input type="hidden" name="mode_obs_rappel" id="mode_obs_rappel" value="saisie">
+            <textarea id="obs_rappel" name="obs_rappel" class="reponse" data-field="obs_rappel">{{ seance.obs_rappel }}</textarea>
+        </div>
+        {% endwith %}
+
+        <p id="source-label">Source : <strong id="source-display">Saisie (écrit)</strong></p>
+        <p><button type="submit">Enregistrer dans le Cahier (LG)</button></p>
+    </form>
+
+    <script src="{% static 'personnes/dictee_micro.js' %}?v=al27-seance"></script>
+    <script>
+    (function () {
+        var fields = [
+            "obs_comprehension", "obs_production", "obs_prononciation",
+            "obs_temps", "obs_aides", "obs_rappel"
+        ];
+        var modes = {};
+        fields.forEach(function (f) { modes[f] = "saisie"; });
+        var sourceField = document.getElementById("source-field");
+        var sourceDisplay = document.getElementById("source-display");
+
+        function refreshSource() {
+            var kinds = {};
+            fields.forEach(function (f) { kinds[modes[f]] = true; });
+            var source = "saisie", label = "Saisie (écrit)";
+            if (kinds.oral && kinds.saisie) { source = "mixte"; label = "Mixte (oral + écrit)"; }
+            else if (kinds.oral) { source = "oral"; label = "Oral"; }
+            if (sourceField) sourceField.value = source;
+            if (sourceDisplay) sourceDisplay.textContent = label;
+        }
+
+        function setMode(field, mode) {
+            modes[field] = mode;
+            var hidden = document.getElementById("mode_" + field);
+            if (hidden) hidden.value = mode;
+            var badge = document.querySelector('[data-badge="' + field + '"]');
+            if (badge) {
+                badge.textContent = mode === "oral" ? "Oral" : "Écrit";
+                badge.className = "badge " + mode;
+            }
+            refreshSource();
+        }
+
+        LADictee.init({ setMode: setMode, silenceMs: 7000 });
+        refreshSource();
+    })();
+    </script>
+</body>
+</html>

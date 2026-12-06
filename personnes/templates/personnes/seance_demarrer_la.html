@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Démarrer une séance — {{ personne }}</title>
+    <style>
+        body { font-family: Georgia, "Times New Roman", serif; margin: 1.5rem 2rem; color: #111; max-width: 40rem; }
+        h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .meta, .hint { color: #555; margin-bottom: 0.85rem; }
+        .nav a { margin-right: 0.6rem; }
+        .err { color: #a00; }
+        label { display: block; font-weight: 700; margin: 0.75rem 0 0.3rem; }
+        select, input, button { font: inherit; }
+        .obj { background: #f7f7f7; padding: 0.7rem 0.85rem; border-radius: 6px; margin: 1rem 0; font-size: 0.95rem; }
+        .staff { background: #faf6e8; padding: 0.35rem 0.55rem; border-radius: 4px; font-size: 0.88rem; color: #555; }
+    </style>
+</head>
+<body>
+    <p class="nav">
+        <a href="{% url 'personne_edit' personne.pk %}?from=la">← Fiche</a>
+        <a href="{% url 'personne_cahier_la' personne.pk %}">Cahier</a>
+        <a href="{% url 'personne_entretien_la' personne.pk %}">Entretien</a>
+        <a href="{% url 'dashboard:linguamigo_placeholder' %}?personne={{ personne.pk }}">Retour LinguAmigo</a>
+    </p>
+
+    <h1>Démarrer une séance de cours</h1>
+    <p class="meta">Élève : <strong>{{ personne.prenom }} {{ personne.nom }}</strong></p>
+    <p class="hint">La langue de la séance est <span class="staff">interne / staff</span> (pas montrée au client).</p>
+
+    {% if not langues_apprendre %}
+    <p class="err">Aucune langue à apprendre. Cochez une langue sur la fiche, enregistrez, puis revenez.</p>
+    {% else %}
+    {% if erreur %}<p class="err">{{ erreur }}</p>{% endif %}
+
+    {% if objectif %}
+    <div class="obj">
+        <strong>Objectifs ({{ objectif.langue.nom }})</strong><br>
+        But : {{ objectif.but|default:"—" }}<br>
+        Besoin : {{ objectif.besoin_concret|default:"—" }}<br>
+        Intérêts : {{ objectif.centres_interet|default:"—" }}
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="langue_cible">Langue à apprendre (cible)</label>
+        <select id="langue_cible" name="langue_cible" required>
+            {% if langues_apprendre|length > 1 %}
+            <option value="">— choisir —</option>
+            {% endif %}
+            {% for l in langues_apprendre %}
+            <option value="{{ l.pk }}"{% if langue_preselect and langue_preselect.pk == l.pk %} selected{% endif %}>
+                {{ l.nom }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label for="date_seance">Date</label>
+        <input type="date" id="date_seance" name="date_seance" value="{{ date_defaut }}" required>
+
+        <label for="duree">Durée</label>
+        <select id="duree" name="duree">
+            {% for val, label in duree_choix %}
+            <option value="{{ val }}"{% if val == 4 %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="niveau">Niveau (optionnel)</label>
+        <input type="text" id="niveau" name="niveau" maxlength="40" placeholder="ex. A2" style="width:8rem;">
+
+        <label for="numero">N° séance (optionnel)</label>
+        <input type="number" id="numero" name="numero" min="1" step="1" style="width:5rem;">
+
+        <p style="margin-top:1.2rem;">
+            <button type="submit">Créer la séance et ouvrir les observations</button>
+        </p>
+    </form>
+    {% endif %}
+</body>
+</html>

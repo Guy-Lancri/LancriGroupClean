@@ -182,6 +182,70 @@ def questions_entretien(langue_communication=None):
     }
 
 
+def questions_observations_seance():
+    """Point 2 — observations séance (côté professeur, FR V0)."""
+    return {
+        "intro": "Notes de séance — observations pédagogiques (professeur).",
+        "comprehension": "Compréhension : qu’a-t-il / elle compris facilement ou difficilement ?",
+        "production": "Production : comment s’est exprimée la personne ?",
+        "prononciation": "Prononciation : points remarqués ?",
+        "temps": "Temps / rythme : trop rapide, trop lent, silences ?",
+        "aides": "Aides utilisées : traduction, répétition, ralentissement… ?",
+        "rappel": "Rappel pour la prochaine séance ?",
+        "outro": "Observations enregistrées dans le Cahier.",
+    }
+
+
+def enregistrer_observations_seance(
+    seance,
+    *,
+    comprehension="",
+    production="",
+    prononciation="",
+    temps="",
+    aides="",
+    rappel="",
+    source="saisie",
+):
+    """Écriture directe LG des observations point 2 sur la séance."""
+    from .models import ObjectifLangueLinguAmigo
+
+    source = source if source in (
+        ObjectifLangueLinguAmigo.SOURCE_ORAL,
+        ObjectifLangueLinguAmigo.SOURCE_SAISIE,
+        ObjectifLangueLinguAmigo.SOURCE_MIXTE,
+    ) else ObjectifLangueLinguAmigo.SOURCE_SAISIE
+    seance.obs_comprehension = (comprehension or "").strip()
+    seance.obs_production = (production or "").strip()
+    seance.obs_prononciation = (prononciation or "").strip()
+    seance.obs_temps = (temps or "").strip()
+    seance.obs_aides = (aides or "").strip()
+    seance.obs_rappel = (rappel or "").strip()
+    seance.obs_source = source
+    seance.obs_capture_le = timezone.now()
+    seance.save(
+        update_fields=[
+            "obs_comprehension",
+            "obs_production",
+            "obs_prononciation",
+            "obs_temps",
+            "obs_aides",
+            "obs_rappel",
+            "obs_source",
+            "obs_capture_le",
+        ]
+    )
+    return seance
+
+
+def langues_profil(profil):
+    """Liste ordonnée des langues à apprendre du profil."""
+    langues = list(profil.langues_a_apprendre.all().order_by("nom"))
+    if not langues and profil.langue_a_apprendre_id:
+        langues = [profil.langue_a_apprendre]
+    return langues
+
+
 def stats_cahier(seances):
     """Retourne (nb_seances, nb_jours) — jours = dates distinctes."""
     seances = list(seances)
