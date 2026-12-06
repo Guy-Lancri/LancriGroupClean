@@ -9,7 +9,7 @@
 #   Ticket      : 3.4.6 / Icônes escalator & escalier TDB Compta
 #   Version     : v4.2
 #   Créé le     : 28-09-2025
-#   Dernière modif : 13-10-2025 06H35 (UTC) / 08H35 (Europe/Paris)
+#   Dernière modif : 06-12-2026 (Europe/Paris) — tuile LinguAmigo (LA) au-dessus Fiche de saisie
 #   Description : TDB Lancri Group — rétablissement tuile Compta + correctif lien Dépensier
 #   Chemin : C:\Users\Guy\LancriGroup\dashboard\templates\dashboard\home.html
 # ====================================================
@@ -61,20 +61,60 @@
     text-align: center;
     margin: 20px 0 8px;
   }
+  
+    .tile--pwa { background:#000; }
+    .tile--fiche {
+      background:#1a1a1a;
+      color:#FFD700;
+      text-decoration:none;
+    }
+    .tile--fiche span {
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:8px;
+      color:#FFD700;
+      font-weight:700;
+      font-size:15px;
+      line-height:1.2;
+    }
+    .tile--la {
+      background:#0b1f3a;
+      text-decoration:none;
+    }
+    .tile--la > img {
+      object-position: center center;
+    }
+    .tile--la span {
+      position:absolute;
+      left:0; right:0; bottom:0;
+      padding:4px 6px;
+      background:rgba(0,0,0,0.55);
+      color:#FFD700;
+      font-weight:700;
+      font-size:12px;
+      text-align:center;
+      line-height:1.2;
+    }
 </style>
 
 <h1 class="title-lg">Tableau de bord — Lancri Group</h1>
 
 <div class="grid-2">
   <div class="stack-left">
-    <!-- ✅ Vistia -->
-    <a class="tile" href="/s/vistia/">
+    <!-- Vistia : visible, sans lien et hors du parcours clavier -->
+    <div class="tile">
       <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_vistia/tuile_vistia.png' %}" alt="Vistia">
-    </a>
+    </div>
 
-    <!-- ✅ Compta -->
-    <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
-      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_compta/tuile_compta.png' %}" alt="Compta">
+        <!-- ✅ PWA Dépensier (test) -->
+    <a class="tile tile--pwa" href="/depensier/pwa/" title="PWA Dépensier (test)">
+      <span style="position:absolute;bottom:8px;left:10px;color:#DAA520;font-weight:600;">
+        PWA Dépensier
+      </span>
     </a>
 
     <!-- ✅ LGJA -->
@@ -93,13 +133,22 @@
     </a>
 
     <!-- ✅ Dépensier (corrigé 3.4.6) -->
-    <a class="tile" href="{% url 'dashboard:goto_depensier' %}">
+    <a class="tile" href="{% url 'depensier:liste' 'vistia' %}">
       <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_depensier/tuile_depensier/tuile_depensier.png' %}" alt="Dépensier">
     </a>
+
   </div>
 
   <!-- ✅ LancriGroup -->
   <div class="stack-right">
+    <!-- ✅ LinguAmigo (LA) — au-dessus de Fiche de saisie -->
+    <a class="tile tile--la" href="{% url 'dashboard:linguamigo_placeholder' %}" title="LinguAmigo (LA)">
+      <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_linguamigo/tuile_linguamigo.png' %}" alt="LinguAmigo">
+      <span>LinguAmigo / LA</span>
+    </a>
+    <a class="tile tile--fiche" href="{% url 'fiche_saisie' %}" title="Fiche de saisie">
+      <span>Fiche de saisie</span>
+    </a>
     <a class="tile" href="{% url 'dashboard:module_placeholder' %}">
       <img src="{% static 'dashboard/background/lancrigroup/tuile/tuile_lancrigroup/tuile/tuile_lancrigroup.png' %}" alt="LancriGroup">
     </a>

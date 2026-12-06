@@ -49,3 +49,8 @@ def escalator_trigger(request):
 # ====================================================
 def module_placeholder(request):
     return render(request, "dashboard/placeholder.html")
+
+
+def linguamigo_placeholder(request):
+    """Stub d’entrée LinguAmigo (LA) — pas d’app métier encore."""
+    return render(request, "dashboard/linguamigo_placeholder.html")

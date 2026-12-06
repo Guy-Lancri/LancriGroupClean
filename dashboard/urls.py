@@ -24,4 +24,5 @@ urlpatterns = [
     path("escalator/close/", views.escalator_close, name="escalator_close"),
     path("escalator/trigger/", views.escalator_trigger, name="escalator_trigger"),
     path("placeholder/", views.module_placeholder, name="module_placeholder"),  # ✅ route durable
+    path("linguamigo/", views.linguamigo_placeholder, name="linguamigo_placeholder"),  # stub LA
 ]
