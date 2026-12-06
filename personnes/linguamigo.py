@@ -171,27 +171,44 @@ def source_depuis_champs(modes):
 
 
 def questions_entretien(langue_communication=None):
-    """Libellés des questions 0/1/3 dans la langue de communication (FR V0 + fallback)."""
-    # V0 : script FR (cas test Guy). Autres langues de communication → même script pour l’instant.
+    """Libellés 0 / 1 / 3 — formulation Guy/Bernard (langue de communication, FR V0)."""
     return {
-        "intro": "Bonjour. Je vais vous poser trois questions pour préparer vos cours.",
-        "but": "Pourquoi voulez-vous apprendre cette langue ?",
-        "besoin": "Quelle est la première situation concrète où vous voulez l’utiliser ?",
-        "interets": "Quels centres d’intérêt pouvons-nous utiliser pour les exercices ?",
+        "intro": (
+            "Bonjour. Trois questions pour préparer vos cours : "
+            "le but, le besoin, puis ce qui vous intéresse."
+        ),
+        "but": (
+            "0 — Le but de l’apprentissage. "
+            "Pourquoi voulez-vous apprendre cette langue ? (ex. pour les vacances)"
+        ),
+        "besoin": (
+            "1 — Ce dont vous avez besoin. "
+            "Dans quelle situation voulez-vous pouvoir vous débrouiller en premier ? "
+            "(ex. faire vos courses, demander votre chemin)"
+        ),
+        "interets": (
+            "3 — Ce qui vous intéresse. "
+            "Qu’aimez-vous faire ou découvrir ? "
+            "(ex. en vacances : moto, marché, plage…)"
+        ),
         "outro": "Merci. J’enregistre vos réponses.",
     }
 
 
 def questions_observations_seance():
-    """Point 2 — observations séance (côté professeur, FR V0)."""
+    """Point 2 — Ce qui aide réellement à apprendre (notes séance, côté prof, FR V0)."""
     return {
-        "intro": "Notes de séance — observations pédagogiques (professeur).",
+        "intro": (
+            "Point 2 — Ce qui aide réellement à apprendre. "
+            "Notes de séance (professeur) : ce que l’élève comprend et sait dire, "
+            "les aides utiles, ce qu’il retrouve plus tard."
+        ),
         "comprehension": "Compréhension : qu’a-t-il / elle compris facilement ou difficilement ?",
-        "production": "Production : comment s’est exprimée la personne ?",
+        "production": "Production : ce qu’il / elle sait dire — aisance, hésitations ?",
         "prononciation": "Prononciation : points remarqués ?",
         "temps": "Temps / rythme : trop rapide, trop lent, silences ?",
-        "aides": "Aides utilisées : traduction, répétition, ralentissement… ?",
-        "rappel": "Rappel pour la prochaine séance ?",
+        "aides": "Aides qui font avancer : traduction, répétition, ralentissement… ?",
+        "rappel": "Quelques jours plus tard : que retrouve-t-il / elle seul(e) ? Rappel prochaine séance ?",
         "outro": "Observations enregistrées dans le Cahier.",
     }
 

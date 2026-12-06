@@ -32,7 +32,7 @@
         <a href="{% url 'personne_edit' personne.pk %}?from=la">Fiche</a>
     </p>
 
-    <h1>Observations de séance (point 2)</h1>
+    <h1>Point 2 — Ce qui aide réellement à apprendre</h1>
     <p class="meta">
         {{ personne.prenom }} {{ personne.nom }}
         · {{ seance.date_seance|date:"d/m/Y" }}
@@ -40,7 +40,8 @@
         {% if seance.langue %}<span class="staff">Langue interne : {{ seance.langue.nom }}</span>{% endif %}
     </p>
     <p class="hint">
-        Côté professeur. Oral et/ou écrit par champ ; silence micro ~7 s ; 2ᵉ clic continue la phrase.
+        {{ questions.intro }}
+        Côté professeur. Oral et/ou écrit ; silence micro ~7 s ; 2ᵉ clic continue.
         Le client ne voit pas la langue interne.
     </p>
 

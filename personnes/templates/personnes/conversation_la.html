@@ -79,7 +79,7 @@
         </select>
 
         <div class="q-block" data-field="but">
-            <label for="but">0 — {{ questions.but }}</label>
+            <label for="but">{{ questions.but }}</label>
             <div class="q-actions">
                 <button type="button" class="btn-lire-q" data-qid="q-but">Lire</button>
                 <button type="button" class="btn-micro" data-field="but">Répondre au micro</button>
@@ -90,7 +90,7 @@
         </div>
 
         <div class="q-block" data-field="besoin_concret">
-            <label for="besoin_concret">1 — {{ questions.besoin }}</label>
+            <label for="besoin_concret">{{ questions.besoin }}</label>
             <div class="q-actions">
                 <button type="button" class="btn-lire-q" data-qid="q-besoin">Lire</button>
                 <button type="button" class="btn-micro" data-field="besoin_concret">Répondre au micro</button>
@@ -101,7 +101,7 @@
         </div>
 
         <div class="q-block" data-field="centres_interet">
-            <label for="centres_interet">3 — {{ questions.interets }}</label>
+            <label for="centres_interet">{{ questions.interets }}</label>
             <div class="q-actions">
                 <button type="button" class="btn-lire-q" data-qid="q-interets">Lire</button>
                 <button type="button" class="btn-micro" data-field="centres_interet">Répondre au micro</button>
@@ -329,7 +329,7 @@
                         }
                     }
                     writeField(fieldId, finalParts.join(" "), interim);
-                    setStatus("Dictée en cours… Parlez librement. Stop micro pour terminer (ou silence ~12 s).");
+                    setStatus("Dictée en cours… Parlez librement. Stop micro pour terminer (ou silence ~7 s).");
                 };
 
                 recognition.onerror = function (ev) {
@@ -349,7 +349,7 @@
                     recognition = null;
                     if (!wantListen || activeField !== fieldId) return;
                     // Le navigateur coupe souvent après une pause : on relance
-                    // jusqu’à Stop manuel ou silence ~12 s.
+                    // jusqu’à Stop manuel ou silence ~7 s.
                     clearRestartTimer();
                     restartTimer = setTimeout(function () {
                         if (wantListen && activeField === fieldId) {
