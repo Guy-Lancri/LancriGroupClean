@@ -19,6 +19,7 @@
         .q-block { margin: 1rem 0 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e5e5e5; }
         .q-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 0.35rem 0 0.45rem; }
         .q-actions button { padding: 0.3rem 0.65rem; font-size: 0.92rem; }
+        .q-actions button.listening { background: #a00; color: #fff; border-color: #a00; }
         .badge {
             font-size: 0.8rem; padding: 0.15rem 0.45rem; border-radius: 4px;
             background: #eee; color: #444;
@@ -201,34 +202,189 @@
             });
         });
 
+        /* Dictée continue : ne coupe pas au 1er silence.
+           Arrêt = bouton Stop, ou ~12 s sans nouveau son. */
+        var SILENCE_MS = 12000;
+        var activeField = null;
+        var recognition = null;
+        var wantListen = false;
+        var finalParts = [];
+        var silenceTimer = null;
+        var fillingFromMic = false;
+        var restartTimer = null;
+
+        function clearSilenceTimer() {
+            if (silenceTimer) {
+                clearTimeout(silenceTimer);
+                silenceTimer = null;
+            }
+        }
+
+        function clearRestartTimer() {
+            if (restartTimer) {
+                clearTimeout(restartTimer);
+                restartTimer = null;
+            }
+        }
+
+        function setListeningUI(fieldId, on) {
+            document.querySelectorAll(".btn-micro").forEach(function (b) {
+                var f = b.getAttribute("data-field");
+                if (on && f === fieldId) {
+                    b.textContent = "Stop micro";
+                    b.classList.add("listening");
+                } else {
+                    b.textContent = "Répondre au micro";
+                    b.classList.remove("listening");
+                }
+            });
+        }
+
+        function writeField(fieldId, finalText, interimText) {
+            var ta = document.getElementById(fieldId);
+            if (!ta) return;
+            fillingFromMic = true;
+            var base = (finalText || "").trim();
+            var interim = (interimText || "").trim();
+            ta.value = interim ? (base ? base + " " + interim : interim) : base;
+            fillingFromMic = false;
+            setMode(fieldId, "oral");
+        }
+
+        function armSilenceStop() {
+            clearSilenceTimer();
+            silenceTimer = setTimeout(function () {
+                if (wantListen) {
+                    setStatus("Silence prolongé — dictée arrêtée. Relancez le micro ou corrigez à l’écrit.");
+                    stopListening(true);
+                }
+            }, SILENCE_MS);
+        }
+
+        function stopListening(fromSilence) {
+            wantListen = false;
+            clearSilenceTimer();
+            clearRestartTimer();
+            var field = activeField;
+            if (recognition) {
+                try { recognition.onend = null; recognition.stop(); } catch (e) {}
+                recognition = null;
+            }
+            setListeningUI(null, false);
+            activeField = null;
+            if (field && finalParts.length) {
+                writeField(field, finalParts.join(" "), "");
+            }
+            if (!fromSilence) {
+                setStatus("Micro arrêté. Vous pouvez corriger à l’écrit ou relancer.");
+            }
+        }
+
+        function startListening(fieldId) {
+            if (!SR) {
+                setStatus("Micro non supporté — saisissez la réponse à l’écrit.");
+                return;
+            }
+            if (wantListen && activeField === fieldId) {
+                stopListening(false);
+                return;
+            }
+            if (wantListen) {
+                stopListening(false);
+            }
+
+            activeField = fieldId;
+            wantListen = true;
+            finalParts = [];
+            var existing = (document.getElementById(fieldId) || {}).value || "";
+            existing = existing.trim();
+            if (existing) {
+                finalParts.push(existing);
+            }
+
+            function beginSession() {
+                if (!wantListen || activeField !== fieldId) return;
+                recognition = new SR();
+                recognition.lang = "fr-FR";
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.maxAlternatives = 1;
+
+                recognition.onresult = function (ev) {
+                    if (!wantListen || activeField !== fieldId) return;
+                    armSilenceStop();
+                    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+                        var piece = (ev.results[i][0].transcript || "").trim();
+                        if (!piece) continue;
+                        if (ev.results[i].isFinal) {
+                            finalParts.push(piece);
+                        }
+                    }
+                    var interim = "";
+                    for (var j = ev.results.length - 1; j >= 0; j--) {
+                        if (!ev.results[j].isFinal) {
+                            interim = (ev.results[j][0].transcript || "").trim();
+                            break;
+                        }
+                    }
+                    writeField(fieldId, finalParts.join(" "), interim);
+                    setStatus("Dictée en cours… Parlez librement. Stop micro pour terminer (ou silence ~12 s).");
+                };
+
+                recognition.onerror = function (ev) {
+                    var err = (ev && ev.error) || "";
+                    if (err === "no-speech" || err === "aborted") {
+                        return;
+                    }
+                    if (err === "not-allowed") {
+                        setStatus("Micro refusé par le navigateur — répondez à l’écrit.");
+                        stopListening(false);
+                        return;
+                    }
+                    setStatus("Micro : " + err + " — vous pouvez continuer à l’écrit.");
+                };
+
+                recognition.onend = function () {
+                    recognition = null;
+                    if (!wantListen || activeField !== fieldId) return;
+                    // Le navigateur coupe souvent après une pause : on relance
+                    // jusqu’à Stop manuel ou silence ~12 s.
+                    clearRestartTimer();
+                    restartTimer = setTimeout(function () {
+                        if (wantListen && activeField === fieldId) {
+                            try {
+                                beginSession();
+                            } catch (e) {
+                                setStatus("Micro interrompu — relancez ou écrivez.");
+                                stopListening(false);
+                            }
+                        }
+                    }, 250);
+                };
+
+                try {
+                    recognition.start();
+                    setListeningUI(fieldId, true);
+                    armSilenceStop();
+                    setStatus("Micro ouvert — parlez. Un blanc court ne coupe plus. Cliquez Stop micro pour finir.");
+                } catch (e) {
+                    setStatus("Impossible de démarrer le micro — répondez à l’écrit.");
+                    stopListening(false);
+                }
+            }
+
+            beginSession();
+        }
+
         document.querySelectorAll(".btn-micro").forEach(function (btn) {
             btn.addEventListener("click", function () {
-                var fieldId = btn.getAttribute("data-field");
-                if (!SR) {
-                    setStatus("Micro non supporté — saisissez la réponse à l’écrit.");
-                    return;
-                }
-                var recognition = new SR();
-                recognition.lang = "fr-FR";
-                recognition.interimResults = false;
-                recognition.maxAlternatives = 1;
-                setStatus("Micro ouvert pour cette question…");
-                recognition.onresult = function (ev) {
-                    var text = (ev.results[0][0].transcript || "").trim();
-                    var ta = document.getElementById(fieldId);
-                    if (ta) ta.value = text;
-                    setMode(fieldId, "oral");
-                    setStatus("Réponse orale enregistrée dans le champ — vous pouvez la corriger à l’écrit.");
-                };
-                recognition.onerror = function () {
-                    setStatus("Micro indisponible — répondez à l’écrit.");
-                };
-                recognition.start();
+                startListening(btn.getAttribute("data-field"));
             });
         });
 
         document.querySelectorAll("textarea.reponse").forEach(function (ta) {
             ta.addEventListener("input", function () {
+                if (fillingFromMic) return;
                 // Toute retouche clavier = mode écrit pour ce champ
                 setMode(ta.getAttribute("data-field"), "saisie");
             });
