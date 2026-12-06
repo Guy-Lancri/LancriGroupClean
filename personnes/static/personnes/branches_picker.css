@@ -1,0 +1,237 @@
+/* Branches + LinguAmigo — 3 états (capture 2 / 3) */
+
+.bp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+}
+
+.bp-row > .bp-label {
+  font-weight: 700;
+  padding-top: 5px;
+  white-space: nowrap;
+}
+
+#bloc-branches-lg .bp-native,
+#bloc-branches-lg #langues-a-apprendre-hiddens {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  border: 0 !important;
+}
+
+.branches-picker {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Bouton discret pour ouvrir/ajouter des branches — pas un gros champ « LinguAmigo » */
+.bp-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.9rem;
+  padding: 4px 10px;
+  border: 1px solid #8a9bb8;
+  border-radius: 6px;
+  background: #fff;
+  color: #002a6d;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.bp-trigger.empty {
+  min-width: 11rem;
+}
+
+.bp-trigger:not(.empty) {
+  padding: 4px 8px;
+  color: #5a6b88;
+}
+
+/* Après sélection : « + » discret, jamais le nom de branche dans le bouton */
+.bp-trigger.has-chips {
+  min-width: 0;
+  padding: 4px 9px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #5a6b88;
+  border-style: dashed;
+}
+
+.bp-trigger:hover,
+.bp-trigger[aria-expanded="true"] {
+  border-color: #002a6d;
+  box-shadow: 0 0 0 2px rgba(0, 42, 109, 0.1);
+}
+
+.bp-menu {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 50;
+  min-width: 14rem;
+  max-height: 16rem;
+  overflow: auto;
+  padding: 4px 0;
+  border: 1px solid #8a9bb8;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
+
+.bp-menu.open {
+  display: block;
+}
+
+.bp-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: #111;
+}
+
+.bp-option:hover {
+  background: #eef3ff;
+}
+
+.bp-option .bp-check {
+  width: 1.1rem;
+  color: #1a7f37;
+  font-weight: 700;
+  text-align: center;
+}
+
+.bp-option:not(.selected) .bp-check {
+  color: transparent;
+}
+
+.bp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.bp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #e8eefc;
+  border: 1px solid #9bb0ff;
+  color: #002a6d;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bp-chip .bp-v {
+  color: #1a7f37;
+  font-weight: 700;
+}
+
+.bp-chip-la-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+}
+
+.bp-chip.bp-chip-la {
+  cursor: pointer;
+}
+
+.bp-chip.bp-chip-la:hover {
+  background: #dce6ff;
+}
+
+.bp-chip-remove {
+  border: 0;
+  background: transparent;
+  color: #5a6b88;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Capture 3 — cadre langues à droite du chip, V vert sur lignes choisies */
+.la-lang-menu {
+  display: none;
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  min-width: 10.5rem;
+  z-index: 60;
+  padding: 2px 0;
+  background: #fff;
+  border: 1px solid #222;
+  border-radius: 2px;
+}
+
+.la-lang-menu.open {
+  display: block;
+}
+
+.la-lang-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+  color: #111;
+}
+
+.la-lang-menu button:hover {
+  background: #eef3ff;
+}
+
+.la-lang-menu button.selected {
+  background: #e8eefc;
+}
+
+.la-lang-menu button .la-check {
+  width: 1rem;
+  color: #1a7f37;
+  font-weight: 700;
+}
+
+.la-lang-menu button:not(.selected) .la-check {
+  visibility: hidden;
+}
+
+.la-lang-menu .la-menu-empty {
+  padding: 8px 12px;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.bp-help {
+  display: none; /* plus de texte d’aide encombrant */
+}

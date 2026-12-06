@@ -11,8 +11,21 @@
 #                 + redirection tuile Dépensier (OK avec routes /<slug>/liste/)
 # ====================================================
 
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
+
+from personnes.recherche import champs_consultables_pour, rechercher_personnes
+
+# Miroir AL-24 — mêmes droits que LG-audit (groupe fiche / superuser).
+GROUPE_ADMINISTRATEURS_LANCRI = "Administrateurs LancriGroup"
+
+
+def _membre_administrateurs_lancri(user):
+    return bool(user.is_superuser) or user.groups.filter(
+        name=GROUPE_ADMINISTRATEURS_LANCRI
+    ).exists()
 
 
 # Accueil Holding : fournit SOCIETE_SLUG au template
@@ -51,6 +64,44 @@ def module_placeholder(request):
     return render(request, "dashboard/placeholder.html")
 
 
+@login_required
 def linguamigo_placeholder(request):
-    """Stub d’entrée LinguAmigo (LA) — pas d’app métier encore."""
-    return render(request, "dashboard/linguamigo_placeholder.html")
+    """
+    Accueil provisoire LinguAmigo (LA) — AL-23 / AL-24 (miroir click-test).
+    Recherche Personne sur place ; clic → fiche centrale (?from=la).
+    AL-27 : « Démarrer la conversation » seulement si une Personne est connue.
+    """
+    from personnes.models import Personne
+
+    q = (request.GET.get("q") or "").strip()
+    resultats = []
+    if q:
+        if not _membre_administrateurs_lancri(request.user):
+            raise PermissionDenied
+        resultats = list(
+            rechercher_personnes(
+                q,
+                champs_autorises=champs_consultables_pour(request.user),
+            )[:50]
+        )
+
+    personne_sel = None
+    raw_pk = (request.GET.get("personne") or "").strip()
+    if raw_pk.isdigit():
+        personne_sel = Personne.objects.filter(pk=int(raw_pk)).first()
+
+    return render(
+        request,
+        "dashboard/linguamigo_placeholder.html",
+        {
+            "q": q,
+            "resultats": resultats,
+            "personne_sel": personne_sel,
+            "modules_la_manquants": [
+                "Dossier LA dédié",
+                "Langues",
+                "Compta",
+                "Courriers",
+            ],
+        },
+    )

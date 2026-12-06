@@ -1,0 +1,64 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'personnes/branches_picker.css' %}?v=al25-close-on-pick">
+<script src="{% static 'personnes/branches_picker.js' %}?v=al25-close-on-pick"></script>
+{% endblock %}
+
+{% block after_related_objects %}
+{{ block.super }}
+{% if adminform.form.linguamigo_branche_id is not None %}
+{{ adminform.form.linguamigo_branche_id|json_script:"linguamigo-branche-id" }}
+{{ adminform.form.langues_la_options|json_script:"langues-la-data" }}
+{{ adminform.form.langues_a_apprendre_ids|json_script:"langues-a-apprendre-ids" }}
+<script>
+(function () {
+  function wrapBranches() {
+    var field = document.querySelector(".form-row.field-branches, .field-branches");
+    if (!field || document.getElementById("bloc-branches-lg")) return;
+    var box = field.querySelector(".flex-container, .related-widget-wrapper, div") || field;
+    var inputs = field.querySelectorAll('input[type="checkbox"][name="branches"]');
+    if (!inputs.length) return;
+    var wrap = document.createElement("div");
+    wrap.id = "bloc-branches-lg";
+    wrap.style.marginTop = "8px";
+    var native = document.createElement("div");
+    native.className = "bp-native";
+    // Move checkbox list into native
+    var ul = field.querySelector("ul");
+    if (ul) {
+      native.appendChild(ul);
+    } else {
+      inputs.forEach(function (inp) {
+        native.appendChild(inp.closest("label") || inp.parentElement || inp);
+      });
+    }
+    wrap.appendChild(native);
+    var langs = document.createElement("div");
+    langs.id = "langues-a-apprendre-hiddens";
+    wrap.appendChild(langs);
+    // Insert wrap before/instead of old content area
+    var anchor = field.querySelector(".flex-container") || field;
+    anchor.appendChild(wrap);
+    // Hide duplicate langues field row if present as raw widgets
+    var langRow = document.querySelector(".form-row.field-langues_a_apprendre, .field-langues_a_apprendre");
+    if (langRow) {
+      langRow.style.display = "none";
+      // Empêche le POST stale du widget admin (JS hiddens = source de vérité)
+      langRow.querySelectorAll('input[name="langues_a_apprendre"]').forEach(function (inp) {
+        inp.disabled = true;
+        inp.removeAttribute("name");
+      });
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wrapBranches);
+  } else {
+    wrapBranches();
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Entretien — {{ personne }}</title>
+    <style>
+        body { font-family: Georgia, "Times New Roman", serif; margin: 1.5rem 2rem; color: #111; }
+        h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .meta { color: #555; margin-bottom: 1.25rem; }
+        .nav a { margin-right: 0.6rem; }
+        .note { background: #f7f7f7; padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.92rem; color: #444; margin-bottom: 1.2rem; }
+        article { border: 1px solid #ccc; padding: 0.85rem 1rem; margin-bottom: 1rem; max-width: 40rem; }
+        article h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+        dt { font-weight: 700; margin-top: 0.45rem; }
+        dd { margin: 0.15rem 0 0.35rem; }
+        .empty { color: #666; }
+        .actions a { margin-right: 0.75rem; }
+    </style>
+</head>
+<body>
+    <p class="nav">
+        <a href="{% url 'personne_edit' personne.pk %}?from=la">← Fiche</a>
+        <a href="{% url 'personne_conversation_la' personne.pk %}">Démarrer la conversation</a>
+        <a href="{% url 'personne_journal_la' personne.pk %}">Journal</a>
+        <a href="{% url 'personne_cahier_la' personne.pk %}">Cahier</a>
+        <a href="{% url 'dashboard:linguamigo_placeholder' %}">Retour LinguAmigo</a>
+    </p>
+
+    <h1>Entretien — objectifs (côté professeur)</h1>
+    <p class="meta">{{ personne.prenom }} {{ personne.nom }}</p>
+    <p class="note">
+        But, besoin concret et centres d’intérêt sont stockés ici pour le professeur —
+        pas dans le formulaire admin client.
+    </p>
+
+    <p class="actions">
+        <a href="{% url 'personne_conversation_la' personne.pk %}">
+            <button type="button">Démarrer / reprendre la conversation</button>
+        </a>
+    </p>
+
+    {% for o in objectifs %}
+    <article>
+        <h2>Langue : {{ o.langue.nom }}</h2>
+        <dl>
+            <dt>0 — But</dt>
+            <dd>{% if o.but %}{{ o.but }}{% else %}—{% endif %}</dd>
+            <dt>1 — Besoin concret</dt>
+            <dd>{% if o.besoin_concret %}{{ o.besoin_concret }}{% else %}—{% endif %}</dd>
+            <dt>3 — Centres d’intérêt</dt>
+            <dd>{% if o.centres_interet %}{{ o.centres_interet }}{% else %}—{% endif %}</dd>
+            <dt>Capture</dt>
+            <dd>
+                {% if o.capture_le %}{{ o.capture_le|date:"d/m/Y H:i" }}{% else %}—{% endif %}
+                · {{ o.get_source_display }}
+            </dd>
+        </dl>
+    </article>
+    {% empty %}
+    <p class="empty">Aucun objectif enregistré. Démarrez la conversation depuis la fiche.</p>
+    {% endfor %}
+</body>
+</html>

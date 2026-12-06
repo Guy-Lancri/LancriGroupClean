@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Cahier de cours — {{ personne }}</title>
+    <style>
+        body { font-family: Georgia, "Times New Roman", serif; margin: 1.5rem 2rem; color: #111; }
+        h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .header-stats { font-size: 1.05rem; margin: 0.4rem 0 1.2rem; }
+        .meta { color: #555; margin-bottom: 0.5rem; }
+        .nav a { margin-right: 0.6rem; }
+        .staff-note {
+            font-size: 0.88rem; color: #555; background: #f5f5f5;
+            padding: 0.45rem 0.7rem; border-radius: 6px; margin-bottom: 1rem; max-width: 48rem;
+        }
+        table.list { border-collapse: collapse; width: 100%; max-width: 52rem; margin-bottom: 1.5rem; }
+        table.list th, table.list td {
+            border: 1px solid #222;
+            padding: 0.4rem 0.55rem;
+            text-align: left;
+        }
+        table.list th { background: #f3f3f3; }
+        th.staff, td.staff { background: #faf6e8; }
+        .v-ok { color: #1a7f37; font-weight: 700; text-align: center; }
+        .v-no { color: #999; text-align: center; }
+        .add label { display: inline-block; min-width: 8.5rem; }
+        .add p { margin: 0.35rem 0; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <p class="nav">
+        <a href="{% url 'personne_edit' personne.pk %}?from=la">← Fiche</a>
+        <a href="{% url 'personne_conversation_la' personne.pk %}">Démarrer la conversation</a>
+        <a href="{% url 'personne_entretien_la' personne.pk %}">Entretien</a>
+        <a href="{% url 'personne_journal_la' personne.pk %}">Journal</a>
+        <a href="{% url 'dashboard:linguamigo_placeholder' %}">Retour LinguAmigo</a>
+    </p>
+
+    <h1>Cahier de cours</h1>
+    <p class="meta">{{ personne.prenom }} {{ personne.nom }}</p>
+    <p class="header-stats"><strong>{{ nb_seances }} séance{{ nb_seances|pluralize }} sur {{ nb_jours }} jour{{ nb_jours|pluralize }}</strong></p>
+    <p class="staff-note">
+        Colonne « Langue » = interne / staff seulement (pas montrée au client).
+    </p>
+
+    <table class="list">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th class="staff">Langue (interne)</th>
+                <th>Niveau</th>
+                <th>Durée</th>
+                <th>V</th>
+                <th>N° séance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in cahier_seances %}
+            <tr>
+                <td>{{ s.date_seance|date:"d/m/Y" }}</td>
+                <td class="staff">{% if s.langue %}{{ s.langue.nom }}{% else %}—{% endif %}</td>
+                <td>{% if s.niveau %}{{ s.niveau }}{% elif s.libelle %}{{ s.libelle }}{% else %}—{% endif %}</td>
+                <td>{{ s.duree_label }}</td>
+                <td class="{% if s.valide %}v-ok{% else %}v-no{% endif %}">{% if s.valide %}✓{% else %}—{% endif %}</td>
+                <td>{% if s.numero %}{{ s.numero }}{% else %}—{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty">Aucune séance enregistrée.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 style="font-size:1.1rem;">Ajouter une séance</h2>
+    <form method="post" class="add">
+        {% csrf_token %}
+        <p>
+            <label for="cahier_date">Date</label>
+            <input type="date" id="cahier_date" name="cahier_date" required>
+        </p>
+        <p>
+            <label for="cahier_langue">Langue (interne)</label>
+            <select id="cahier_langue" name="cahier_langue">
+                <option value="">—</option>
+                {% for l in langues_apprendre %}
+                <option value="{{ l.pk }}">{{ l.nom }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="cahier_niveau">Niveau</label>
+            <input type="text" id="cahier_niveau" name="cahier_niveau" maxlength="40" placeholder="ex. A2" style="width:8rem;">
+        </p>
+        <p>
+            <label for="cahier_duree">Durée</label>
+            <select id="cahier_duree" name="cahier_duree">
+                {% for val, label in duree_choix %}
+                <option value="{{ val }}"{% if val == 1 %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="cahier_valide">V (validée)</label>
+            <input type="checkbox" id="cahier_valide" name="cahier_valide" value="1" checked>
+        </p>
+        <p>
+            <label for="cahier_numero">N° séance</label>
+            <input type="number" id="cahier_numero" name="cahier_numero" min="1" step="1" style="width:5rem;">
+        </p>
+        <p>
+            <button type="submit" name="cahier_ajouter" value="1">Ajouter la séance</button>
+        </p>
+    </form>
+</body>
+</html>

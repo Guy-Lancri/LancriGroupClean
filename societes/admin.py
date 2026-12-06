@@ -1,3 +1,8 @@
 from django.contrib import admin
+from .models import Societe
 
-# Register your models here.
+@admin.register(Societe)
+class SocieteAdmin(admin.ModelAdmin):
+    list_display = ("nom", "slug", "actif")
+    search_fields = ("nom", "slug")
+    list_filter = ("actif",)

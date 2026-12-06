@@ -3,20 +3,115 @@
 #   Projet      : LancriGroup
 #   Module      : Dashboard
 #   Fichier     : linguamigo_placeholder.html
-#   Auteur      : Guy
-#   Ticket      : AL-22 / Tuile LinguAmigo (LA)
-#   Version     : v1.0
-#   Créé le     : 06-12-2026 (Europe/Paris)
-#   Description : Stub minimal — LinguAmigo arrive plus tard
+#   Ticket      : AL-24 / AL-27 — recherche + démarrer conversation
 # ====================================================
 -->
 
 {% extends "base.html" %}
-{% block title %}LinguAmigo (LA) — bientôt{% endblock %}
+{% block title %}LinguAmigo (LA){% endblock %}
 {% block content %}
-<div style="text-align:center;padding:4rem 1rem;">
-  <h1>LinguAmigo (LA)</h1>
-  <p>Le module LinguAmigo arrivera plus tard. Cette page est un point d’entrée provisoire depuis le tableau de bord.</p>
-  <a href="{% url 'dashboard:dashboard_home' %}">↩︎ Retour au tableau de bord</a>
+<div style="max-width:42rem;margin:0 auto;padding:3rem 1rem;">
+  <h1 style="text-align:center;">LinguAmigo (LA)</h1>
+  <p style="text-align:center;">
+    Entrée provisoire. Recherche et fiche réutilisent le Dossier Central LG
+    (mêmes personnes, mêmes droits).
+  </p>
+
+  <div style="text-align:center;margin:1.25rem 0 0.5rem;">
+    {% if personne_sel %}
+    <a href="{% url 'personne_conversation_la' personne_sel.pk %}"
+       style="display:inline-block;background:#1a1a1a;color:#FFD700;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;">
+      Démarrer la conversation
+    </a>
+    <p style="margin-top:0.55rem;font-size:0.92rem;color:#444;">
+      Élève sélectionné :
+      <strong>{{ personne_sel.prenom }} {{ personne_sel.nom }}</strong>
+      ·
+      <a href="{% url 'personne_edit' personne_sel.pk %}?from=la">ouvrir la fiche</a>
+    </p>
+    {% else %}
+    <button type="button" disabled
+            title="Ouvrez d’abord une fiche (recherche ci-dessous)"
+            style="background:#ccc;color:#666;padding:12px 20px;border:0;border-radius:10px;font-weight:700;cursor:not-allowed;">
+      Démarrer la conversation
+    </button>
+    <p style="margin-top:0.55rem;font-size:0.92rem;color:#666;">
+      Sans fiche ouverte / personne sélectionnée → pas de démarrage.
+    </p>
+    {% endif %}
+  </div>
+
+  <form method="get" action="{% url 'dashboard:linguamigo_placeholder' %}" style="margin:2rem 0;">
+    <label for="recherche_personne" style="display:block;font-weight:700;margin-bottom:0.4rem;">
+      Rechercher une personne
+    </label>
+    <input
+      id="recherche_personne"
+      type="search"
+      name="q"
+      value="{{ q }}"
+      autofocus
+      autocomplete="off"
+      placeholder="Tous les champs consultables de la fiche Personne…"
+      style="width:100%;box-sizing:border-box;padding:0.7rem 0.85rem;border:1px solid #888;border-radius:8px;font-size:1rem;"
+    >
+    {% if personne_sel %}
+    <input type="hidden" name="personne" value="{{ personne_sel.pk }}">
+    {% endif %}
+    <button
+      type="submit"
+      style="margin-top:0.75rem;background:#1a1a1a;color:#FFD700;padding:10px 18px;border:0;border-radius:8px;font-weight:700;cursor:pointer;"
+    >
+      Rechercher
+    </button>
+  </form>
+
+  {% if q %}
+  <section aria-live="polite" style="margin-bottom:2rem;">
+    <h2 style="font-size:1.05rem;">Résultats</h2>
+    {% if resultats %}
+    <ul style="list-style:none;padding:0;margin:0;">
+      {% for p in resultats %}
+      <li style="border-bottom:1px solid #ddd;padding:0.65rem 0;">
+        <a href="{% url 'personne_edit' p.pk %}?from=la"
+           style="color:#111;text-decoration:none;font-weight:600;">
+          {{ p.nom }} {{ p.prenom }}
+        </a>
+        <span style="color:#555;">
+          — {{ p.ville }}
+          {% if p.reference %}· réf. LG {{ p.reference }}{% endif %}
+        </span>
+        <span style="display:block;margin-top:0.35rem;font-size:0.9rem;">
+          <a href="{% url 'dashboard:linguamigo_placeholder' %}?personne={{ p.pk }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">
+            Sélectionner
+          </a>
+          ·
+          <a href="{% url 'personne_conversation_la' p.pk %}">Démarrer</a>
+          ·
+          <a href="{% url 'personne_edit' p.pk %}?from=la">Fiche</a>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Aucune personne trouvée (dans les limites de vos droits).</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <p style="margin:1.5rem 0;text-align:center;">
+    <a href="{% url 'fiche_saisie' %}?from=la"
+       style="display:inline-block;background:#1a1a1a;color:#FFD700;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;">
+      Fiche de saisie
+    </a>
+  </p>
+
+  <aside style="margin:1.5rem 0;padding:0.85rem 1rem;background:#f7f7f7;border-radius:8px;font-size:0.92rem;color:#444;">
+    <strong>Non disponible encore :</strong>
+    {% for m in modules_la_manquants %}{{ m }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+    Un clic sur un résultat ouvre la fiche centrale LG liée (pas un dossier LA métier).
+  </aside>
+
+  <p style="text-align:center;"><a href="{% url 'dashboard:dashboard_home' %}">↩︎ Retour au tableau de bord</a></p>
 </div>
 {% endblock %}

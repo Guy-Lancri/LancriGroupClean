@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Journal — {{ personne }}</title>
+    <style>
+        body { font-family: Georgia, "Times New Roman", serif; margin: 1.5rem 2rem; color: #111; }
+        h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .meta { color: #555; margin-bottom: 1.25rem; }
+        .nav a { margin-right: 0.6rem; }
+        table { border-collapse: collapse; width: 100%; max-width: 52rem; }
+        th, td { border-bottom: 1px solid #ccc; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+        th { font-weight: 700; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <p class="nav">
+        <a href="{% url 'personne_edit' personne.pk %}?from=la">← Fiche</a>
+        <a href="{% url 'personne_conversation_la' personne.pk %}">Démarrer la conversation</a>
+        <a href="{% url 'personne_entretien_la' personne.pk %}">Entretien</a>
+        <a href="{% url 'personne_cahier_la' personne.pk %}">Cahier</a>
+        <a href="{% url 'dashboard:linguamigo_placeholder' %}">Retour LinguAmigo</a>
+    </p>
+
+    <h1>Journal — langues à apprendre</h1>
+    <p class="meta">{{ personne.prenom }} {{ personne.nom }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date / heure</th>
+                <th>Choix</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in entrees %}
+            <tr>
+                <td>{% if e.cree_le %}{{ e.cree_le|date:"d/m/Y H:i" }}{% else %}—{% endif %}</td>
+                <td>{{ e.texte }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2" class="empty">Aucun changement de langue enregistré.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

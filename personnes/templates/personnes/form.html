@@ -1,0 +1,425 @@
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'personnes/branches_picker.css' %}?v=al26-cahier">
+
+<table style="width:100%; margin-bottom:20px;">
+    <tr>
+        <td>
+            <h1 style="margin:0;">
+                Dossier Central - Personne Physique
+                <span style="font-size:22px; margin-left:20px;">
+                    Référence :
+					{% if personne.reference %}
+						{{ personne.reference|stringformat:"06d" }}
+					{% else %}
+						000001
+					{% endif %}
+                </span>
+            </h1>
+        </td>
+    </tr>
+</table>
+
+<table style="width:100%; margin-bottom:15px;">
+    <tr>
+        </table>
+
+<form method="post" autocomplete="off">
+    {% csrf_token %}
+    {% if depuis_la %}<input type="hidden" name="from" value="la">{% endif %}
+
+    {% if form.errors %}
+    <div id="fiche-erreurs" style="background:#f8d7da;border:1px solid:#f5c2c7;color:#842029;padding:12px 14px;margin:0 0 16px;border-radius:8px;">
+        <strong>Enregistrement impossible — corrigez les champs suivants :</strong>
+        {{ form.errors }}
+    </div>
+    {% endif %}
+
+<table style="width:100%; margin-bottom:15px;">
+    <tr>
+        <td>
+            <strong>Statut :</strong>
+			{{ form.statut }}
+			{{ form.statut.errors }}
+        </td>
+    </tr>
+</table>
+
+<table style="width:100%; margin-bottom:15px;">
+    <tr>
+        <td>
+            {# TODO(futur): brancher PersonneRole ici — indépendant des Branches. #}
+            <strong>Rôles :</strong>
+        </td>
+    </tr>
+</table>
+
+<table style="width:100%; margin-bottom:15px;">
+    <tr>
+        <td>
+            {# 3 états : chips | clic LA → menu langues à droite avec V #}
+            <strong class="bp-label">Branches LancriGroup :</strong>
+            <div id="bloc-branches-lg">
+                <div class="bp-native">{{ form.branches }}</div>
+                {{ form.branches.errors }}
+                {% comment %}Hiddens peuplés par JS depuis langues-a-apprendre-ids (pas le widget serveur).{% endcomment %}
+                <div id="langues-a-apprendre-hiddens"></div>
+                {{ form.langues_a_apprendre.errors }}
+            </div>
+            {{ form.linguamigo_branche_id|json_script:"linguamigo-branche-id" }}
+            {{ form.langues_la_options|json_script:"langues-la-data" }}
+            {{ form.langues_a_apprendre_ids|json_script:"langues-a-apprendre-ids" }}
+        </td>
+    </tr>
+</table>
+
+<br>
+
+
+    <div id="bloc-identification-admin">
+    {% if not depuis_la %}
+    <h3>Identification administrative</h3>
+	<hr style="margin-top:4px; margin-bottom:15px;">
+    {% endif %}
+
+	<table>
+
+		<tr>
+			<td><strong>Type de dossier</strong></td>
+			<td>
+				{% for choix in form.type_personne %}
+					<span style="margin-right:20px;">{{ choix }}</span>
+				{% endfor %}
+				{{ form.type_personne.errors }}
+			</td>
+		</tr>
+
+		<tr>
+			<td><strong>Pays</strong></td>
+			<td>{{ form.pays_residence }}{{ form.pays_residence.errors }}</td>
+		</tr>
+
+		<tr>
+			<td><strong>Numéro d'identification</strong></td>
+			<td>
+				<input
+					type="text"
+					id="type_identification"
+					value="..."
+					readonly
+					style="width:80px; text-align:center; background:#f3f3f3; margin-right:8px;"
+				>
+
+				{{ form.identifiant_officiel }}{{ form.identifiant_officiel.errors }}
+				<div id="exemple_identification"></div>
+
+			</td>
+		</tr>
+		
+		
+        <tr>
+            <td>Civilité</td>
+            <td>{{ form.civilite }}{{ form.civilite.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>Nom</td>
+            <td>{{ form.nom }}{{ form.nom.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>Prénom</td>
+            <td>{{ form.prenom }}{{ form.prenom.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>Date de naissance</td>
+            <td>{{ form.date_naissance }}{{ form.date_naissance.errors }}</td>
+        </tr>
+
+        <tr>
+            <td>Langue de communication</td>
+            <td>{{ form.langue_communication }}{{ form.langue_communication.errors }}</td>
+        </tr>
+
+    </table>
+    </div>
+
+
+    <br>
+
+    <fieldset>
+		<legend><strong>Adresse</strong></legend>
+
+		<table>
+			<tr>
+				<td>Rue</td>
+				<td>{{ form.rue }}</td>
+			</tr>
+
+			<tr>
+				<td>Numéro</td>
+				<td>
+					{{ form.numero }}
+					&nbsp;&nbsp;Boîte&nbsp;
+					{{ form.boite }}
+				</td>
+			</tr>
+
+			<tr>
+				<td>Code postal</td>
+				<td>{{ form.code_postal }}</td>
+			</tr>
+
+			<tr>
+				<td>Ville</td>
+				<td>{{ form.ville }}{{ form.ville.errors }}</td>
+			</tr>
+
+			<tr>
+				<td>Province / État</td>
+				<td>{{ form.province }}</td>
+			</tr>
+
+		</table>
+	</fieldset>
+
+    <br>
+
+    <fieldset>
+        <legend><strong>Contact </strong></legend>
+
+        <table>
+            <tr>
+                <td>Email</td>
+                <td>{{ form.email }}{{ form.email.errors }}</td>
+            </tr>
+            <tr>
+                <td>Téléphone</td>
+                <td>{{ form.telephone }}</td>
+            </tr>
+			
+		 <tr>
+            <td>📥 Adresse de réception 🔒</td>
+            <td>{{ personne.email_reception_documents|default:"—" }}</td>
+        </tr>	
+        </table>
+    </fieldset>
+
+    <br>
+
+    <button type="submit">Enregistrer</button>
+    {% if depuis_la %}
+    <a href="{% url 'fiche_saisie' %}?from=la&amp;etape=pp">
+        <button type="button">Retour fiche</button>
+    </a>
+    <a href="{% url 'dashboard:linguamigo_placeholder' %}">
+        <button type="button">Retour LinguAmigo</button>
+    </a>
+    {% if personne %}
+    <a href="{% url 'personne_conversation_la' personne.pk %}">
+        <button type="button">Démarrer la conversation</button>
+    </a>
+    <a href="{% url 'personne_entretien_la' personne.pk %}">
+        <button type="button">Entretien</button>
+    </a>
+    <a href="{% url 'personne_journal_la' personne.pk %}">
+        <button type="button">Journal</button>
+    </a>
+    <a href="{% url 'personne_cahier_la' personne.pk %}">
+        <button type="button">Cahier</button>
+    </a>
+    {% endif %}
+    {% else %}
+    <a href="{% url 'personnes_list' %}">
+        <button type="button">Retour</button>
+    </a>
+    {% endif %}
+
+</form>
+
+<style>
+#exemple_identification {
+    color: #b0b0b0;
+    font-size: 1em;
+    font-family: inherit;
+    margin-top: 4px;
+    margin-left: 98px;
+}
+</style>
+
+<script src="{% static 'personnes/branches_picker.js' %}?v=al26-cahier"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+const pays = document.getElementById("id_pays_residence");
+const numero = document.getElementById("id_identifiant_officiel");
+console.log(numero);
+const type = document.getElementById("type_identification");
+const exemple = document.getElementById("exemple_identification");
+const telephone = document.getElementById("id_telephone");
+
+document.getElementById("id_nom").setAttribute("autocomplete", "new-password");
+document.getElementById("id_prenom").setAttribute("autocomplete", "new-password");
+document.getElementById("id_code_postal").setAttribute("autocomplete", "new-password");
+document.getElementById("id_ville").setAttribute("autocomplete", "new-password");
+document.getElementById("id_province").setAttribute("autocomplete", "new-password");
+document.getElementById("id_email").setAttribute("autocomplete", "new-password");
+document.getElementById("id_telephone").setAttribute("autocomplete", "new-password");
+
+    function appliquerMasqueES() {
+
+        let valeur = numero.value.toUpperCase();
+
+        if (/^[XYZ]/.test(valeur)) {
+            type.value = "NIE";
+            
+
+            valeur = valeur
+                .replace(/[^A-Z0-9]/g, "")
+                .replace(/^([XYZ])(\d{0,7})([A-Z]?).*$/, "$1$2-$3");
+
+        } else if (/^\d/.test(valeur)) {
+            type.value = "DNI";
+          
+
+            valeur = valeur
+                .replace(/[^A-Z0-9]/g, "")
+                .replace(/^(\d{0,8})([A-Z]?).*$/, "$1-$2");
+        }
+
+        numero.value = valeur.replace(/-$/, "");
+    }
+
+    function appliquerMasque(valeur, masque) {
+
+        const caracteres = valeur
+            .replace(/[^A-Za-z0-9]/g, "")
+            .toUpperCase();
+
+        let resultat = "";
+        let index = 0;
+
+        for (let i = 0; i < masque.length; i++) {
+
+            const symbole = masque[i];
+
+            if (symbole === "9") {
+
+                while (
+                    index < caracteres.length &&
+                    !/\d/.test(caracteres[index])
+                ) {
+                    index++;
+                }
+
+                if (index >= caracteres.length) break;
+                resultat += caracteres[index++];
+
+            } else if (symbole === "A") {
+
+                while (
+                    index < caracteres.length &&
+                    !/[A-Z]/.test(caracteres[index])
+                ) {
+                    index++;
+                }
+
+                if (index >= caracteres.length) break;
+                resultat += caracteres[index++];
+
+            } else if (symbole === "X") {
+
+                if (index >= caracteres.length) break;
+                resultat += caracteres[index++];
+
+            } else {
+
+                if (index < caracteres.length) {
+                    resultat += symbole;
+                }
+            }
+        }
+
+        return resultat;
+    }
+
+    async function majFormat() {
+
+		
+        if (!pays.value) return;
+			
+
+        const url = "/personnes/pays/" + pays.value + "/";
+		console.log(url);
+
+		const response = await fetch(url);
+
+        const data = await response.json();
+        console.log(data);
+		console.log(telephone);
+
+        type.value = data.type || "";
+        numero.placeholder = "";
+		if (telephone.value.trim() === "" && data.prefixe_tel) {
+			telephone.value = data.prefixe_tel + " ";
+		}
+		exemple.textContent = data.placeholder || "";
+		
+        numero.onblur = function () {
+
+            if (data.code === "ES") {
+                appliquerMasqueES();
+            } else {
+                numero.value = appliquerMasque(
+                    numero.value,
+                    data.masque || ""
+                );
+            }
+        };
+    }
+
+pays.addEventListener("change", async function () {
+
+    await majFormat();
+
+    if (numero.value.trim() === "") {
+        setTimeout(function () {
+            numero.focus();
+        }, 100);
+    }
+});
+
+const statut = document.getElementById("id_statut");
+
+function couleurStatut() {
+
+    if (!statut) return;
+
+    switch (statut.value) {
+
+        case "ACTIF":
+            statut.style.backgroundColor = "#d4edda";
+            statut.style.color = "#000";
+            break;
+
+        case "INACTIF":
+            statut.style.backgroundColor = "#f8d7da";
+            statut.style.color = "#000";
+            break;
+
+        default:
+            statut.style.backgroundColor = "#fff3cd";
+            statut.style.color = "#000";
+    }
+}
+
+if (statut) {
+    statut.addEventListener("change", couleurStatut);
+}
+
+majFormat();
+couleurStatut();
+
+});
+</script>

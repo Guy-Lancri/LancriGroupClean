@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Fiche de saisie{% endblock %}
+
+{% block content %}
+<div style="padding:28px 40px; color:#111;">
+    {% if depuis_la %}
+    <p><a href="{% url 'dashboard:linguamigo_placeholder' %}">↩︎ Retour à LinguAmigo (LA)</a></p>
+    {% else %}
+    <p><a href="{% url 'dashboard:dashboard_home' %}">Retour au tableau de bord</a></p>
+    {% endif %}
+    <h1>Fiche de saisie</h1>
+
+    <p>Quel type de fiche ?</p>
+
+    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <a href="?etape=pp{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if depuis_la %}&amp;from=la{% endif %}" style="background:#d4edda; color:#000; padding:10px 14px; border-radius:8px; text-decoration:none;">Personne physique (PP)</a>
+        <span style="background:#d0ebff; color:#000; padding:10px 14px; border-radius:8px;">Société (Soc)</span>
+        <form method="get" style="display:flex; align-items:center; gap:8px; background:#f8d7da; padding:8px 10px; border-radius:8px; margin:0;">
+            {% if depuis_la %}<input type="hidden" name="from" value="la">{% endif %}
+            <label for="recherche_toutes">Rechercher dans toutes les fiches</label>
+            <input id="recherche_toutes" type="text" name="q" value="{{ q }}">
+            <button type="submit" aria-label="Rechercher dans toutes les fiches">🔍</button>
+        </form>
+    </div>
+
+    {% if etape == "pp" %}
+    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:16px;">
+        <form method="get" style="display:flex; align-items:center; gap:8px; background:#f8d7da; padding:8px 10px; border-radius:8px; margin:0;">
+            <input type="hidden" name="etape" value="pp">
+            {% if depuis_la %}<input type="hidden" name="from" value="la">{% endif %}
+            <label for="recherche_personne">Rechercher une personne</label>
+            <input id="recherche_personne" type="text" name="qpp" value="{{ qpp }}" autofocus>
+            <button type="submit" aria-label="Rechercher une personne">🔍</button>
+        </form>
+        <a href="{% url 'personne_create' %}{% if depuis_la %}?from=la{% endif %}" style="background:#d4edda; color:#000; padding:10px 14px; border-radius:8px; text-decoration:none;">+ Créer une fiche</a>
+    </div>
+    <ul>
+        {% for fiche in resultats_pp %}
+            <li><a href="{% url 'personne_edit' fiche.pk %}{% if depuis_la %}?from=la{% endif %}">{{ fiche.nom }} {{ fiche.prenom }} — PP</a></li>
+        {% empty %}
+            <li>{% if qpp %}Aucun résultat.{% else %}Aucune personne physique.{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if q %}
+    <ul>
+        {% for fiche in resultats %}
+            <li>
+                {% if fiche.type_personne == "PP" %}
+                <a href="{% url 'personne_edit' fiche.pk %}{% if depuis_la %}?from=la{% endif %}">{{ fiche.nom }} {{ fiche.prenom }} — PP</a>
+                {% else %}
+                {{ fiche.nom }} {{ fiche.prenom }} — Soc
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>Aucun résultat.</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}
