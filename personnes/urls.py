@@ -24,6 +24,11 @@ urlpatterns = [
         views.personne_seance_obs_la,
         name="personne_seance_obs_la",
     ),
+    path(
+        "edit/<int:pk>/seance/<int:seance_id>/essai-oral/",
+        views.personne_seance_essai_oral_la,
+        name="personne_seance_essai_oral_la",
+    ),
     path("toggle/<int:pk>/", views.personne_toggle_statut, name="personne_toggle_statut"),
     path("pays/<int:pk>/", views.pays_identification, name="pays_identification"),
 ]

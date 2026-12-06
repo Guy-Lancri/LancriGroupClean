@@ -68,8 +68,10 @@
                 <td class="{% if s.valide %}v-ok{% else %}v-no{% endif %}">{% if s.valide %}✓{% else %}—{% endif %}</td>
                 <td>{% if s.numero %}{{ s.numero }}{% else %}—{% endif %}</td>
                 <td>
+                    <a href="{% url 'personne_seance_essai_oral_la' personne.pk s.pk %}">Essai oral</a>
+                    ·
                     <a href="{% url 'personne_seance_obs_la' personne.pk s.pk %}">
-                        {% if s.a_observations %}Voir / modifier{% else %}Ajouter{% endif %}
+                        {% if s.a_observations %}Obs.{% else %}Obs.+{% endif %}
                     </a>
                 </td>
             </tr>

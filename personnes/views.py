@@ -22,6 +22,7 @@ from .linguamigo import (
     langues_profil,
     questions_entretien,
     questions_observations_seance,
+    script_essai_oral_marche,
     source_depuis_champs,
     stats_cahier,
 )
@@ -313,17 +314,23 @@ def personne_seance_demarrer_la(request, pk):
                 numero = int(raw_num) if raw_num else None
             except ValueError:
                 numero = None
+            apres = (request.POST.get("apres") or "essai").strip()
             seance = ajouter_seance_cours(
                 profil,
                 date_seance=date_seance,
                 duree_quarts_heure=duree,
                 numero=numero,
                 niveau=(request.POST.get("niveau") or "").strip(),
+                libelle="essai-oral-marche" if apres == "essai" else "",
                 langue=langue,
                 valide=True,
             )
+            if apres == "obs":
+                return redirect(
+                    reverse("personne_seance_obs_la", args=[personne.pk, seance.pk])
+                )
             return redirect(
-                reverse("personne_seance_obs_la", args=[personne.pk, seance.pk])
+                reverse("personne_seance_essai_oral_la", args=[personne.pk, seance.pk])
             )
 
     langue_preselect = langues_apprendre[0] if len(langues_apprendre) == 1 else None
@@ -385,6 +392,84 @@ def personne_seance_obs_la(request, pk, seance_id):
         "seance": seance,
         "questions": questions,
         "erreur": erreur,
+        "depuis_la": True,
+    })
+
+
+def personne_seance_essai_oral_la(request, pk, seance_id):
+    """
+    Stub minimal — 1er essai cours oral (1 tour).
+    Prof phrase → réponse élève (oral/écrit) → correction immédiate si besoin.
+    Réutilise objectifs + séance Cahier ; hors corps fiche identité.
+    """
+    personne = get_object_or_404(Personne, pk=pk)
+    profil, _ = ProfilLinguAmigo.objects.get_or_create(personne=personne)
+    seance = get_object_or_404(
+        SeanceCoursLinguAmigo, pk=seance_id, profil=profil
+    )
+    objectif = None
+    if seance.langue_id:
+        objectif = ObjectifLangueLinguAmigo.objects.filter(
+            profil=profil, langue=seance.langue
+        ).first()
+    script = script_essai_oral_marche(objectif)
+    message = ""
+
+    if request.method == "POST":
+        reponse = (request.POST.get("reponse_eleve") or "").strip()
+        mode = (request.POST.get("mode_reponse_eleve") or "saisie").strip()
+        if mode not in ("oral", "saisie"):
+            mode = "saisie"
+        vouloir_correction = request.POST.get("demander_correction") in (
+            "1", "on", "true", "True",
+        )
+        note_prof = (request.POST.get("note_correction") or "").strip()
+
+        attendu_norm = script["attendu"].lower().replace(".", "").strip()
+        reponse_norm = reponse.lower().replace(".", "").strip()
+        ok_approx = bool(reponse) and (
+            attendu_norm in reponse_norm
+            or "euro" in reponse_norm
+            or script["attendu_alt"].lower().replace(".", "") in reponse_norm
+        )
+
+        if vouloir_correction or (reponse and not ok_approx):
+            correction = script["correction_si_besoin"]
+            if note_prof:
+                correction = f"{correction}\nNote prof : {note_prof}"
+        elif reponse and ok_approx:
+            correction = "Réponse acceptable — pas de correction forcée."
+            if note_prof:
+                correction = f"{correction}\nNote prof : {note_prof}"
+        else:
+            correction = note_prof or ""
+
+        enregistrer_observations_seance(
+            seance,
+            comprehension=seance.obs_comprehension or "",
+            production=reponse,
+            prononciation=seance.obs_prononciation or "",
+            temps=seance.obs_temps or "",
+            aides=correction,
+            rappel=(
+                seance.obs_rappel
+                or f"Essai oral « {script['theme']} » — 1 tour (phrase prof + réponse)."
+            ),
+            source="oral" if mode == "oral" else "saisie",
+        )
+        if not (seance.libelle or "").strip():
+            seance.libelle = "essai-oral-marche"
+            seance.save(update_fields=["libelle"])
+        message = "Tour enregistré dans le Cahier (production + aides/correction)."
+        seance.refresh_from_db()
+
+    return render(request, "personnes/seance_essai_oral_la.html", {
+        "personne": personne,
+        "profil_la": profil,
+        "seance": seance,
+        "objectif": objectif,
+        "script": script,
+        "message": message,
         "depuis_la": True,
     })
 

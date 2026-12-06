@@ -67,6 +67,7 @@ class Al27SeanceObservationsTests(TestCase):
                 "duree": "4",
                 "niveau": "A2",
                 "numero": "1",
+                "apres": "obs",
             },
         )
         self.assertEqual(r2.status_code, 302)
@@ -102,7 +103,8 @@ class Al27SeanceObservationsTests(TestCase):
         self.assertIsNotNone(seance.obs_capture_le)
 
         cahier = self.client.get(reverse("personne_cahier_la", args=[self.personne.pk]))
-        self.assertContains(cahier, "Voir / modifier")
+        self.assertContains(cahier, "Essai oral")
+        self.assertContains(cahier, "Obs.")
         self.assertContains(cahier, "Espagnol")
 
     def test_bandeau_et_accueil_seance(self):
@@ -120,3 +122,39 @@ class Al27SeanceObservationsTests(TestCase):
             + f"?personne={self.personne.pk}"
         )
         self.assertContains(accueil, "Démarrer une séance")
+
+    def test_essai_oral_un_tour_marche(self):
+        self.client.force_login(self.user)
+        r = self.client.post(
+            reverse("personne_seance_demarrer_la", args=[self.personne.pk]),
+            {
+                "langue_cible": str(self.langues["es"].pk),
+                "date_seance": "2026-12-06",
+                "duree": "2",
+                "apres": "essai",
+            },
+        )
+        self.assertEqual(r.status_code, 302)
+        seance = SeanceCoursLinguAmigo.objects.filter(profil=self.profil).latest("pk")
+        url = reverse(
+            "personne_seance_essai_oral_la", args=[self.personne.pk, seance.pk]
+        )
+        page = self.client.get(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "tomates")
+        self.assertContains(page, "au marché")
+        # intérêts pk=5 type (construction) affichés en contexte
+        self.assertContains(page, "Vacances")
+
+        r2 = self.client.post(
+            url,
+            {
+                "reponse_eleve": "Cuesta dos euros",
+                "mode_reponse_eleve": "oral",
+                "demander_correction": "1",
+            },
+        )
+        self.assertEqual(r2.status_code, 200)
+        seance.refresh_from_db()
+        self.assertEqual(seance.obs_production, "Cuesta dos euros")
+        self.assertTrue(seance.obs_aides)

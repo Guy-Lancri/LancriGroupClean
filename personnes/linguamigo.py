@@ -263,6 +263,38 @@ def langues_profil(profil):
     return langues
 
 
+def script_essai_oral_marche(objectif=None):
+    """
+    Premier essai de cours oral V0 — 1 tour « au marché » (exemple Bernard).
+    Réutilise les objectifs 0/1/3 en contexte ; le script d’échange reste marché
+    même si les intérêts saisis sont autres (ex. construction).
+    """
+    but = (getattr(objectif, "but", None) or "").strip() or "—"
+    besoin = (getattr(objectif, "besoin_concret", None) or "").strip() or "—"
+    interets = (getattr(objectif, "centres_interet", None) or "").strip() or "—"
+    return {
+        "theme": "au marché",
+        "theme_note": (
+            "Exemple d’échange demandé par Bernard. "
+            "Les intérêts stockés pour cet élève peuvent être différents "
+            "(ex. construction / finances) — on les affiche en contexte ; "
+            "le tour d’essai reste « marché »."
+        ),
+        "but": but,
+        "besoin": besoin,
+        "interets": interets,
+        "prof_phrase": "Buenos días. ¿Cuánto cuesta el kilo de tomates?",
+        "prof_phrase_fr": "Bonjour. Combien coûte le kilo de tomates ?",
+        "attendu": "Cuesta dos euros.",
+        "attendu_alt": "Dos euros.",
+        "correction_si_besoin": (
+            "Proposition : « Cuesta dos euros. » "
+            "Si l’élève a dit autre chose d’acceptable (prix + euros), valider et noter. "
+            "Sinon, faire répéter lentement : Cuesta… dos… euros."
+        ),
+    }
+
+
 def stats_cahier(seances):
     """Retourne (nb_seances, nb_jours) — jours = dates distinctes."""
     seances = list(seances)

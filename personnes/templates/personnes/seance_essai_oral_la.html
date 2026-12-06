@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Essai cours oral — {{ personne }}</title>
+    <style>
+        body { font-family: Georgia, "Times New Roman", serif; margin: 1.5rem 2rem; color: #111; max-width: 42rem; }
+        h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+        .meta, .hint { color: #555; margin-bottom: 0.75rem; }
+        .nav a { margin-right: 0.6rem; }
+        .obj, .tour, .corr {
+            background: #f7f7f7; padding: 0.75rem 0.9rem; border-radius: 6px; margin: 0.85rem 0;
+        }
+        .tour { background: #eef6ff; }
+        .corr { background: #faf6e8; }
+        .staff { background: #faf6e8; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.88rem; }
+        .ok { color: #1a7f37; font-weight: 700; }
+        label { display: block; font-weight: 700; margin: 0.75rem 0 0.3rem; }
+        textarea { width: 100%; min-height: 3.2rem; box-sizing: border-box; font: inherit; padding: 0.45rem; }
+        button { font: inherit; margin-right: 0.4rem; margin-top: 0.35rem; }
+        .q-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 0.35rem 0; }
+        .q-actions button { padding: 0.3rem 0.65rem; }
+        .q-actions button.listening { background: #a00; color: #fff; border-color: #a00; }
+        .badge { font-size: 0.8rem; padding: 0.15rem 0.45rem; border-radius: 4px; background: #eee; }
+        .badge.oral { background: #e8f2ff; color: #1a4a8a; }
+        .badge.saisie { background: #f3f3f3; color: #555; }
+        #oral-status { font-size: 0.9rem; color: #444; }
+        .prof-es { font-size: 1.25rem; font-weight: 700; margin: 0.4rem 0; }
+    </style>
+</head>
+<body>
+    <p class="nav">
+        <a href="{% url 'personne_cahier_la' personne.pk %}">← Cahier</a>
+        <a href="{% url 'personne_seance_obs_la' personne.pk seance.pk %}">Observations</a>
+        <a href="{% url 'personne_seance_demarrer_la' personne.pk %}">Nouvelle séance</a>
+        <a href="{% url 'personne_edit' personne.pk %}?from=la">Fiche</a>
+    </p>
+
+    <h1>Essai cours oral — 1 tour</h1>
+    <p class="meta">
+        {{ personne.prenom }} {{ personne.nom }}
+        · {{ seance.date_seance|date:"d/m/Y" }}
+        {% if seance.langue %}<span class="staff">Langue interne : {{ seance.langue.nom }}</span>{% endif %}
+    </p>
+    <p class="hint">
+        Stub minimal : phrase professeur → réponse élève (oral/écrit) → correction si besoin.
+        Silence micro ~7 s ; 2ᵉ clic continue. Hors corps fiche identité.
+    </p>
+
+    <div class="obj">
+        <strong>Contexte entretien (réutilisé)</strong><br>
+        But : {{ script.but }}<br>
+        Besoin : {{ script.besoin }}<br>
+        Intérêts : {{ script.interets }}<br>
+        <em style="font-size:0.9rem;color:#666;">{{ script.theme_note }}</em>
+    </div>
+
+    <div class="tour">
+        <strong>Thème d’essai :</strong> {{ script.theme }}<br>
+        <p class="prof-es" id="prof-phrase">{{ script.prof_phrase }}</p>
+        <p style="margin:0;color:#555;">({{ script.prof_phrase_fr }})</p>
+        <p style="margin:0.6rem 0 0;">
+            <button type="button" id="btn-lire-prof">Lire la phrase (oral ES)</button>
+        </p>
+    </div>
+
+    {% if message %}<p class="ok">{{ message }}</p>{% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="reponse_eleve">Réponse de l’élève</label>
+        <div class="q-actions">
+            <button type="button" class="btn-micro" data-field="reponse_eleve">Répondre au micro</button>
+            <span class="badge saisie" data-badge="reponse_eleve">Écrit</span>
+        </div>
+        <input type="hidden" name="mode_reponse_eleve" id="mode_reponse_eleve" value="saisie">
+        <textarea id="reponse_eleve" name="reponse_eleve" class="reponse" data-field="reponse_eleve"
+                  placeholder="Ex. Cuesta dos euros.">{% if seance.obs_production %}{{ seance.obs_production }}{% endif %}</textarea>
+        <p id="oral-status"></p>
+
+        <div class="corr">
+            <strong>Attendu type :</strong> {{ script.attendu }}
+            (alt. {{ script.attendu_alt }})<br>
+            <label for="note_correction" style="margin-top:0.6rem;">Note / correction (optionnel)</label>
+            <textarea id="note_correction" name="note_correction" rows="2"
+                      placeholder="Laisser vide pour la correction automatique si besoin."></textarea>
+            <p style="margin:0.5rem 0 0;">
+                <label style="font-weight:400;">
+                    <input type="checkbox" name="demander_correction" value="1" checked>
+                    Afficher / forcer la correction immédiate
+                </label>
+            </p>
+        </div>
+
+        <p>
+            <button type="submit">Enregistrer le tour dans le Cahier</button>
+        </p>
+    </form>
+
+    {% if seance.obs_aides %}
+    <div class="corr">
+        <strong>Dernière correction / aides enregistrées</strong>
+        <pre style="white-space:pre-wrap;font:inherit;margin:0.4rem 0 0;">{{ seance.obs_aides }}</pre>
+    </div>
+    {% endif %}
+
+    <script src="{% static 'personnes/dictee_micro.js' %}?v=al27-essai"></script>
+    {{ script.prof_phrase|json_script:"q-prof" }}
+    <script>
+    (function () {
+        function setMode(field, mode) {
+            var hidden = document.getElementById("mode_" + field);
+            if (hidden) hidden.value = mode;
+            var badge = document.querySelector('[data-badge="' + field + '"]');
+            if (badge) {
+                badge.textContent = mode === "oral" ? "Oral" : "Écrit";
+                badge.className = "badge " + mode;
+            }
+        }
+        LADictee.init({ setMode: setMode, silenceMs: 7000 });
+
+        var btn = document.getElementById("btn-lire-prof");
+        if (btn) {
+            btn.addEventListener("click", function () {
+                var el = document.getElementById("q-prof");
+                var text = el ? JSON.parse(el.textContent) : "";
+                if (!window.speechSynthesis) return;
+                window.speechSynthesis.cancel();
+                var u = new SpeechSynthesisUtterance(text);
+                u.lang = "es-ES";
+                window.speechSynthesis.speak(u);
+            });
+        }
+    })();
+    </script>
+</body>
+</html>
