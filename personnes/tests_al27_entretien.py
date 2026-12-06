@@ -13,6 +13,7 @@ from .linguamigo import (
     ajouter_seance_cours,
     enregistrer_langues_a_apprendre,
     enregistrer_objectifs_langue,
+    source_depuis_champs,
 )
 from .models import ObjectifLangueLinguAmigo, Personne, SeanceCoursLinguAmigo
 
@@ -108,6 +109,11 @@ class Al27EntretienConversationTests(TestCase):
         self.assertContains(page, "Langue (interne)")
         self.assertContains(page, "Espagnol")
 
+    def test_source_depuis_champs_mixte(self):
+        self.assertEqual(source_depuis_champs(["oral", "oral", "oral"]), "oral")
+        self.assertEqual(source_depuis_champs(["saisie", "saisie"]), "saisie")
+        self.assertEqual(source_depuis_champs(["oral", "saisie", "oral"]), "mixte")
+
     def test_conversation_post_fr_es(self):
         enregistrer_langues_a_apprendre(self.personne, [self.langues["es"]])
         self.client.force_login(self.user)
@@ -115,6 +121,8 @@ class Al27EntretienConversationTests(TestCase):
         r = self.client.get(url)
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Démarrer la conversation")
+        self.assertContains(r, "à l’oral")
+        self.assertContains(r, "Répondre au micro")
         self.assertContains(r, "Français")
 
         r2 = self.client.post(
@@ -124,7 +132,9 @@ class Al27EntretienConversationTests(TestCase):
                 "but": "Vacances",
                 "besoin_concret": "Faire ses courses",
                 "centres_interet": "Aller au marché",
-                "source": "saisie",
+                "mode_but": "oral",
+                "mode_besoin_concret": "saisie",
+                "mode_centres_interet": "oral",
             },
         )
         self.assertEqual(r2.status_code, 302)
@@ -137,10 +147,12 @@ class Al27EntretienConversationTests(TestCase):
         self.assertEqual(obj.but, "Vacances")
         self.assertEqual(obj.besoin_concret, "Faire ses courses")
         self.assertEqual(obj.centres_interet, "Aller au marché")
+        self.assertEqual(obj.source, "mixte")
 
         r3 = self.client.get(reverse("personne_entretien_la", args=[self.personne.pk]))
         self.assertContains(r3, "Vacances")
         self.assertContains(r3, "Espagnol")
+        self.assertContains(r3, "Mixte")
 
     def test_bandeau_fiche_demarrer(self):
         self.client.force_login(self.user)

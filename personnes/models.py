@@ -323,9 +323,11 @@ class ObjectifLangueLinguAmigo(models.Model):
 
     SOURCE_ORAL = "oral"
     SOURCE_SAISIE = "saisie"
+    SOURCE_MIXTE = "mixte"
     SOURCE_CHOICES = (
         (SOURCE_ORAL, "Oral"),
         (SOURCE_SAISIE, "Saisie"),
+        (SOURCE_MIXTE, "Mixte (oral + écrit)"),
     )
 
     profil = models.ForeignKey(

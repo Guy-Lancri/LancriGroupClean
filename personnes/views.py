@@ -18,6 +18,7 @@ from .linguamigo import (
     ajouter_seance_cours,
     enregistrer_objectifs_langue,
     questions_entretien,
+    source_depuis_champs,
     stats_cahier,
 )
 
@@ -234,9 +235,15 @@ def personne_conversation_la(request, pk):
         if langue is None:
             erreur = "Choisissez la langue à apprendre pour cet entretien."
         else:
-            source = (request.POST.get("source") or "saisie").strip()
-            if source not in ("oral", "saisie"):
-                source = "saisie"
+            # Modes par question (oral / saisie) → source globale cohérente
+            modes = [
+                (request.POST.get("mode_but") or "saisie").strip(),
+                (request.POST.get("mode_besoin_concret") or "saisie").strip(),
+                (request.POST.get("mode_centres_interet") or "saisie").strip(),
+            ]
+            source = (request.POST.get("source") or "").strip()
+            if source not in ("oral", "saisie", "mixte"):
+                source = source_depuis_champs(modes)
             enregistrer_objectifs_langue(
                 profil,
                 langue,

@@ -136,6 +136,7 @@ def enregistrer_objectifs_langue(
     source = source if source in (
         ObjectifLangueLinguAmigo.SOURCE_ORAL,
         ObjectifLangueLinguAmigo.SOURCE_SAISIE,
+        ObjectifLangueLinguAmigo.SOURCE_MIXTE,
     ) else ObjectifLangueLinguAmigo.SOURCE_SAISIE
     obj, _created = ObjectifLangueLinguAmigo.objects.update_or_create(
         profil=profil,
@@ -149,6 +150,24 @@ def enregistrer_objectifs_langue(
         },
     )
     return obj
+
+
+def source_depuis_champs(modes):
+    """
+    modes : itérable de 'oral' / 'saisie' (un par réponse remplie).
+    → oral | saisie | mixte
+    """
+    from .models import ObjectifLangueLinguAmigo
+
+    cleaned = [m for m in (modes or []) if m in ("oral", "saisie")]
+    if not cleaned:
+        return ObjectifLangueLinguAmigo.SOURCE_SAISIE
+    kinds = set(cleaned)
+    if kinds == {"oral"}:
+        return ObjectifLangueLinguAmigo.SOURCE_ORAL
+    if kinds == {"saisie"}:
+        return ObjectifLangueLinguAmigo.SOURCE_SAISIE
+    return ObjectifLangueLinguAmigo.SOURCE_MIXTE
 
 
 def questions_entretien(langue_communication=None):
