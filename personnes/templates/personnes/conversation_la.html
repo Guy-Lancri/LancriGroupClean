@@ -44,8 +44,9 @@
     </p>
     <p class="hint">
         Répondez <strong>à l’oral</strong>, <strong>à l’écrit</strong>, ou <strong>les deux</strong>
-        (ex. une question au micro, une autre au clavier). Les questions sont dans la langue de communication ;
-        l’enregistrement est direct dans LG pour la langue à apprendre.
+        (ex. une question au micro, une autre au clavier). Au micro : un blanc court ne coupe plus —
+        cliquez <strong>Stop micro</strong> pour finir (ou attendez ~7 s de silence). 
+        Les questions sont dans la langue de communication ; enregistrement direct dans LG.
     </p>
 
     {% if not langues_apprendre %}
@@ -203,8 +204,8 @@
         });
 
         /* Dictée continue : ne coupe pas au 1er silence.
-           Arrêt = bouton Stop, ou ~12 s sans nouveau son. */
-        var SILENCE_MS = 12000;
+           Arrêt = bouton Stop, ou ~7 s sans nouveau son. */
+        var SILENCE_MS = 7000;
         var activeField = null;
         var recognition = null;
         var wantListen = false;
